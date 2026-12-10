@@ -1,0 +1,1044 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <meta name="theme-color" content="#090e13" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="apple-mobile-web-app-title" content="MASTER PERSONEL" />
+  <title>DATA MASTER PERSONEL — LIVE ONLINE</title>
+
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+
+  <!-- Font Inter & JetBrains Mono -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+
+  <!-- Dynamic Manifest untuk Instalasi HP / PC tanpa Offline Cache -->
+  <link id="dynamic-manifest" rel="manifest" />
+  <link id="apple-icon" rel="apple-touch-icon" />
+
+  <style>
+    :root {
+      --bg-base: #070b0f;
+      --bg-card: rgba(14, 22, 31, 0.88);
+      --border-subtle: rgba(56, 189, 248, 0.2);
+      --border-strong: rgba(56, 189, 248, 0.48);
+    }
+
+    * {
+      font-family: 'Inter', -apple-system, BlinkMacSystemFont, sans-serif;
+    }
+
+    .font-mono-code {
+      font-family: 'JetBrains Mono', monospace;
+    }
+
+    body {
+      background-color: var(--bg-base);
+      color: #f1f5f9;
+      min-height: 100vh;
+      position: relative;
+      overflow-x: hidden;
+    }
+
+    /* Layer Latar Honeycomb terpisah dengan GPU acceleration agar scroll super ringan 60fps */
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      transform: translateZ(0);
+      background-color: var(--bg-base);
+      background-image:
+        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 55%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%2338bdf8' stroke-opacity='0.08' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%2338bdf8' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+    }
+
+    /* Scrollbar halus */
+    ::-webkit-scrollbar {
+      width: 6px;
+      height: 6px;
+    }
+    ::-webkit-scrollbar-track {
+      background: rgba(15, 23, 42, 0.6);
+    }
+    ::-webkit-scrollbar-thumb {
+      background: rgba(56, 189, 248, 0.35);
+      border-radius: 999px;
+    }
+    ::-webkit-scrollbar-thumb:hover {
+      background: rgba(56, 189, 248, 0.6);
+    }
+
+    .glass-panel {
+      background: #0d151e;
+      border: 1px solid var(--border-subtle);
+    }
+
+    .stat-card {
+      transition: transform 0.15s ease, border-color 0.15s ease;
+    }
+
+    .stat-card {
+      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    }
+    .stat-card:hover {
+      transform: translateY(-2px);
+      border-color: var(--border-strong);
+    }
+    .stat-card.active-card {
+      border-color: #38bdf8;
+      background: rgba(14, 34, 52, 0.94);
+      box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
+    }
+    .stat-card.gold-card.active-card {
+      border-color: #f59e0b;
+      background: rgba(45, 30, 12, 0.92);
+      box-shadow: 0 0 24px rgba(245, 158, 11, 0.18);
+    }
+  </style>
+</head>
+<body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
+
+  <!-- HEADER STICKY -->
+  <header class="sticky top-0 z-40 bg-[#070b0f]/95 border-b border-sky-500/20">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Judul -->
+      <div class="flex items-center gap-3">
+        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-slate-900 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/10">
+          <!-- Ikon Hexagon Honeycomb -->
+          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
+            <circle cx="12" cy="12" r="3"></circle>
+          </svg>
+        </div>
+        <div>
+          <div class="flex items-center gap-2">
+            <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-white">DATA MASTER PERSONEL</h1>
+            <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
+              Read-Only
+            </span>
+          </div>
+          <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
+            <span id="syncStatusText">Murni Online • Sinkronisasi Live</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Tombol Aksi -->
+      <div class="flex items-center gap-2">
+        <button id="btnInstall" onclick="triggerInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-lg shadow-emerald-950/50">
+          <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
+          <span>Install App</span>
+        </button>
+
+        <button onclick="loadData(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40 transition shadow-lg shadow-sky-950/50">
+          <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
+          <span>Refresh Live</span>
+        </button>
+
+        <button onclick="toggleConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-sky-500/25 transition" title="Pengaturan Koneksi Google Sheet">
+          <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
+          <span class="hidden sm:inline">Sumber Data</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <!-- KONTEN UTAMA -->
+  <main class="max-w-7xl mx-auto px-4 py-5 space-y-4">
+
+    <!-- Banner Info Mode Sumber Data -->
+    <div id="sourceBanner" class="glass-panel rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-300">
+        <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-semibold border border-sky-500/30" id="sourceBadge">
+          Memeriksa Koneksi...
+        </span>
+        <span id="sourceDetail" class="text-slate-400">Menghubungkan ke Google Sheet master des 2026...</span>
+      </div>
+      <div class="text-slate-400 font-mono-code text-[11px]" id="dateReferenceBadge">
+        Hari Ini: - | Besok: -
+      </div>
+    </div>
+
+    <!-- BANNER INFO ULTAH 3 HARI BERTURUT-TURUT (H-3 s.d. HARI H) -->
+    <div id="threeDayBanner" class="hidden glass-panel rounded-2xl p-3.5 border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-emerald-500/10">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+        <div class="flex items-center gap-2">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+            🔔 RADAR ULTAH 3 HARI BERTURUT-TURUT
+          </span>
+          <span class="text-xs text-slate-300 font-medium">Pantauan H-3, H-2, H-1 menjelang Hari H</span>
+        </div>
+        <button onclick="setFilterStatus('RADAR_3_HARI')" class="text-[11px] font-bold text-amber-300 hover:text-amber-200 underline">
+          Lihat Semua di Tabel →
+        </button>
+      </div>
+      <div id="threeDayTimeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+        <!-- Diisi otomatis oleh JavaScript -->
+      </div>
+    </div>
+
+    <!-- KARTU STATISTIK & FILTER CEPAT -->
+    <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
+      <!-- Kartu 1: Radar 3 Hari Berturut-turut -->
+      <button onclick="setFilterStatus('RADAR_3_HARI')" id="card-RADAR_3_HARI" class="stat-card gold-card active-card glass-panel rounded-2xl p-4 text-left relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">Radar 3 Hari</span>
+          <span class="text-base">⏳</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-amber-400 mt-1" id="statRadar3Hari">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">H-3, H-2, H-1 s.d. Hari H</div>
+      </button>
+
+      <!-- Kartu 2: Besok Ultah (H-1) -->
+      <button onclick="setFilterStatus('BESOK_ULTAH')" id="card-BESOK_ULTAH" class="stat-card gold-card glass-panel rounded-2xl p-4 text-left relative overflow-hidden">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-orange-300/90">Besok Ultah (H-1)</span>
+          <span class="text-base">🎂</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-orange-400 mt-1" id="statBesok">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">Persiapan H-1 sebelum ultah</div>
+      </button>
+
+      <!-- Kartu 3: Ultah Hari Ini -->
+      <button onclick="setFilterStatus('HARI_INI_ULTAH')" id="card-HARI_INI_ULTAH" class="stat-card glass-panel rounded-2xl p-4 text-left">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Hari Ini Ultah</span>
+          <span class="text-base">🎉</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-emerald-400 mt-1" id="statHariIni">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">Ulang tahun tepat hari ini</div>
+      </button>
+
+      <!-- Kartu 4: Personel Aktif -->
+      <button onclick="setFilterStatus('AKTIF')" id="card-AKTIF" class="stat-card glass-panel rounded-2xl p-4 text-left">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/90">Personel Aktif</span>
+          <span class="text-base">🛡️</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-sky-400 mt-1" id="statAktif">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">Status dinas aktif berjalan</div>
+      </button>
+
+      <!-- Kartu 5: Semua Data -->
+      <button onclick="setFilterStatus('SEMUA')" id="card-SEMUA" class="stat-card glass-panel rounded-2xl p-4 text-left col-span-2 lg:col-span-1">
+        <div class="flex items-center justify-between">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Semua Data</span>
+          <span class="text-base">📋</span>
+        </div>
+        <div class="text-2xl sm:text-3xl font-extrabold text-white mt-1" id="statSemua">0</div>
+        <div class="text-[11px] text-slate-400 mt-1">Seluruh baris master personel</div>
+      </button>
+    </div>
+
+    <!-- BAR PENCARIAN & FILTER -->
+    <div class="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+      <div class="relative flex-1">
+        <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
+        <input
+          type="text"
+          id="searchInput"
+          placeholder="Cari Nama Personel, Pangkat, NRP, Jabatan Baru, atau Tempat Lahir..."
+          oninput="handleSearchInput()"
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-sky-500/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
+        />
+      </div>
+
+      <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+        Reset Filter
+      </button>
+    </div>
+
+    <!-- TABEL DATA PERSONEL (KOLOM INTI RINGAN) -->
+    <div class="glass-panel rounded-2xl overflow-hidden shadow-xl shadow-black/40">
+      <div class="overflow-x-auto">
+        <table class="w-full text-left border-collapse">
+          <thead>
+            <tr class="bg-slate-950/90 border-b border-sky-500/30 text-[11px] font-bold uppercase tracking-wider text-sky-300">
+              <th class="py-3.5 px-3 w-12">No</th>
+              <th class="py-3.5 px-3">H-1 / Countdown</th>
+              <th class="py-3.5 px-3">Hari Ini Ultah</th>
+              <th class="py-3.5 px-3">Nama Personel</th>
+              <th class="py-3.5 px-3">Pangkat</th>
+              <th class="py-3.5 px-3">NRP</th>
+              <th class="py-3.5 px-3">Jabatan Baru</th>
+              <th class="py-3.5 px-3">Tempat, Tanggal Lahir</th>
+              <th class="py-3.5 px-3 text-center">WA</th>
+            </tr>
+          </thead>
+          <tbody id="tableBody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
+            <tr>
+              <td colspan="9" class="py-12 text-center text-slate-400">
+                Memuat data langsung dari server...
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+    </div>
+
+    <!-- PAGINASI HALAMAN -->
+    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 pt-1">
+      <div id="paginationInfo">Menampilkan 0 data</div>
+      <div class="flex items-center gap-2">
+        <button id="btnPrev" onclick="changePage(-1)" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25 transition">
+          ◀ Sebelumnya
+        </button>
+        <span id="pageIndicator" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono-code font-bold text-sky-300">
+          1 / 1
+        </span>
+        <button id="btnNext" onclick="changePage(1)" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25 transition">
+          Berikutnya ▶
+        </button>
+      </div>
+    </div>
+
+    <!-- FOOTER KEAMANAN READ-ONLY -->
+    <footer class="text-center text-[11px] text-slate-500 pt-4 pb-6 space-y-1">
+      <div>🔒 <strong class="text-slate-400">Aplikasi Murni Online & Read-Only:</strong> Data hanya dapat dilihat, tidak memiliki akses ubah/hapus ke Google Sheet.</div>
+      <div>Mode Ringan (5 Kolom Utama + H-1 Ultah) • Klik baris personel untuk melihat kartu ringkas.</div>
+    </footer>
+  </main>
+
+  <!-- MODAL DETAIL PERSONEL (5 KOLOM UTAMA + H-1 ULTAH) -->
+  <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDetailModal()">
+    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden">
+      <div class="px-5 py-4 bg-slate-950/90 border-b border-sky-500/25 flex items-center justify-between gap-3">
+        <div>
+          <h2 id="modalPersonName" class="text-base sm:text-lg font-extrabold text-white">Detail Personel</h2>
+          <p id="modalPersonSub" class="text-xs text-sky-400 font-mono-code mt-0.5">NRP: -</p>
+        </div>
+        <button onclick="closeDetailModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-600/50">
+          ✕ Tutup
+        </button>
+      </div>
+      <div id="modalDetailGrid" class="p-5 overflow-y-auto grid grid-cols-1 sm:grid-cols-2 gap-3">
+        <!-- Diisi secara dinamis -->
+      </div>
+    </div>
+  </div>
+
+  <!-- MODAL PENGATURAN KONEKSI GOOGLE SHEET -->
+  <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) toggleConfigModal()">
+    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl p-5 shadow-2xl space-y-4">
+      <div class="flex items-center justify-between border-b border-slate-800 pb-3">
+        <h3 class="text-base font-bold text-white">🔗 Pengaturan Koneksi Google Sheet Live</h3>
+        <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
+      </div>
+
+      <div class="space-y-3 text-xs text-slate-300">
+        <p class="leading-relaxed text-slate-400">
+          Aplikasi otomatis mencoba membaca Google Sheet ID <code class="text-sky-300">1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk</code> (Sheet <code class="text-sky-300">MASTER</code>). Jika sheet bersifat privat, tempelkan URL Web App <strong>Google Apps Script (/exec)</strong> di bawah ini untuk memuat seluruh 11.894 baris secara langsung.
+        </p>
+
+        <div>
+          <label class="block font-bold text-sky-300 mb-1.5">URL Google Apps Script Web App (Opsional jika Sheet Publik)</label>
+          <input
+            type="url"
+            id="appsScriptUrlInput"
+            placeholder="https://script.google.com/macros/s/...../exec"
+            class="w-full px-3.5 py-2.5 rounded-xl bg-slate-950 border border-sky-500/30 text-white text-xs font-mono-code focus:outline-none focus:border-sky-400"
+          />
+        </div>
+
+        <div id="configFeedback" class="hidden px-3 py-2 rounded-lg text-xs font-semibold"></div>
+      </div>
+
+      <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800">
+        <button onclick="clearScriptUrl()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
+          Gunakan Mode Otomatis
+        </button>
+        <button onclick="saveScriptUrl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
+          Simpan & Sinkronkan Live
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    // =========================================================================
+    // KONFIGURASI GOOGLE SHEET TARGET
+    // =========================================================================
+    const SPREADSHEET_ID = "1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk";
+    const SHEET_NAME = "MASTER";
+    // URL Web App Apps Script (/exec) terbaru terpasang permanen:
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzqMDPubiYNVugO2dV6OeigHsIX9gYFF_5pgcN3AuuSwEcv-uYHuWkGcqfIun2gclh/exec";
+
+    let state = {
+      scriptUrl: DEFAULT_APPS_SCRIPT_URL,
+      filterStatus: "RADAR_3_HARI", // Default menampilkan pantauan 3 hari berturut-turut s.d. Hari H
+      searchQuery: "",
+      page: 1,
+      limit: 30,
+      allRecords: [],
+      filteredRecords: [],
+      mode: "INIT"
+    };
+    localStorage.setItem("master_personel_exec_url", DEFAULT_APPS_SCRIPT_URL);
+
+    // 1. Pastikan TIDAK ADA Service Worker offline cache yang aktif (aman untuk iframe/sandbox)
+    try {
+      if ("serviceWorker" in navigator && window.isSecureContext && window.self === window.top) {
+        navigator.serviceWorker.getRegistrations()
+          .then(registrations => {
+            for (let reg of registrations) {
+              reg.unregister().catch(() => {});
+            }
+          })
+          .catch(() => {});
+      }
+    } catch (e) {
+      // Abaikan jika dijalankan di lingkungan sandboxed iframe
+    }
+
+    // 2. Bangun Manifest & Ikon Aplikasi Dinamis untuk Install di HP & PC
+    (function initPwaManifest() {
+      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
+        <rect width="512" height="512" rx="112" fill="#070b0f"/>
+        <polygon points="256,54 432,155 432,357 256,458 80,357 80,155" fill="#0f172a" stroke="#38bdf8" stroke-width="24"/>
+        <text x="256" y="285" font-family="sans-serif" font-size="132" font-weight="800" fill="#f8fafc" text-anchor="middle">DB</text>
+      </svg>`;
+      const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
+      document.getElementById("apple-icon").href = iconUrl;
+
+      const manifestObj = {
+        name: "Data Master Personel Online",
+        short_name: "Master Data",
+        start_url: window.location.href.split("?")[0],
+        display: "standalone",
+        background_color: "#070b0f",
+        theme_color: "#070b0f",
+        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
+    })();
+
+    let deferredPrompt = null;
+    window.addEventListener("beforeinstallprompt", (e) => {
+      e.preventDefault();
+      deferredPrompt = e;
+      const btn = document.getElementById("btnInstall");
+      btn.classList.remove("hidden");
+      btn.classList.add("inline-flex");
+    });
+
+    async function triggerInstall() {
+      if (!deferredPrompt) return;
+      deferredPrompt.prompt();
+      await deferredPrompt.userChoice;
+      deferredPrompt = null;
+      document.getElementById("btnInstall").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // UTILITAS TANGGAL & PERHITUNGAN H-1 ULANG TAHUN
+    // =========================================================================
+    function getWibDates() {
+      // Gunakan waktu lokal/WIB saat ini
+      const now = new Date();
+      const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
+      return {
+        now,
+        tomorrow,
+        todayDay: now.getDate(),
+        todayMonth: now.getMonth() + 1,
+        tmrDay: tomorrow.getDate(),
+        tmrMonth: tomorrow.getMonth() + 1,
+        curYear: now.getFullYear(),
+        todayStr: `${String(now.getDate()).padStart(2, "0")}-${String(now.getMonth() + 1).padStart(2, "0")}-${now.getFullYear()}`,
+        tmrStr: `${String(tomorrow.getDate()).padStart(2, "0")}-${String(tomorrow.getMonth() + 1).padStart(2, "0")}-${tomorrow.getFullYear()}`
+      };
+    }
+
+    function parseTanggalIndo(str) {
+      if (!str) return null;
+      const clean = String(str).trim();
+      const parts = clean.split(/[-/]/);
+      if (parts.length !== 3) return null;
+      let day = parseInt(parts[0], 10);
+      let month = parseInt(parts[1], 10);
+      let year = parseInt(parts[2], 10);
+      if (month > 12 && day <= 12) {
+        const tmp = day;
+        day = month;
+        month = tmp;
+      }
+      if (isNaN(day) || isNaN(month) || isNaN(year) || day < 1 || day > 31 || month < 1 || month > 12) {
+        return null;
+      }
+      return { day, month, year };
+    }
+
+    function computeBirthdayMeta(tglLahirStr, ketDinasStr, catatanStr, dateCtx) {
+      const isNonAktif = /pensiun|md|meninggal|pecat/i.test(`${ketDinasStr || ""} ${catatanStr || ""}`);
+      const parsed = parseTanggalIndo(tglLahirStr);
+      let labelH1 = "";
+      let daysUntil = null; // 0 = Hari Ini, 1 = Besok (H-1), 2 = H-2, 3 = H-3
+      let isBesokUltah = false;
+      let isHariIniUltah = false;
+      let isWithin3Days = false;
+      let usiaNext = "";
+
+      if (parsed) {
+        const todayMidnight = new Date(dateCtx.curYear, dateCtx.todayMonth - 1, dateCtx.todayDay);
+        let bdayTarget = new Date(dateCtx.curYear, parsed.month - 1, parsed.day);
+        if (bdayTarget.getTime() < todayMidnight.getTime()) {
+          bdayTarget = new Date(dateCtx.curYear + 1, parsed.month - 1, parsed.day);
+        }
+
+        const diffDays = Math.round((bdayTarget.getTime() - todayMidnight.getTime()) / (24 * 60 * 60 * 1000));
+        daysUntil = diffDays;
+        usiaNext = `${bdayTarget.getFullYear() - parsed.year} Thn`;
+
+        // H-1 & Countdown hanya tampil jika masih dalam rentang 3 hari menjelang ulang tahun (H-3, H-2, H-1)
+        if (diffDays >= 1 && diffDays <= 3) {
+          const hMinus1 = new Date(bdayTarget.getTime() - 24 * 60 * 60 * 1000);
+          labelH1 = `${String(hMinus1.getDate()).padStart(2, "0")}-${String(hMinus1.getMonth() + 1).padStart(2, "0")}`;
+          isWithin3Days = true;
+          if (diffDays === 1) isBesokUltah = true;
+        } else if (diffDays === 0) {
+          isHariIniUltah = true;
+          isWithin3Days = true;
+        }
+      }
+
+      return { isNonAktif, labelH1, daysUntil, isBesokUltah, isHariIniUltah, isWithin3Days, usiaNext };
+    }
+
+    // =========================================================================
+    // MEMUAT DATA LIVE (APPS SCRIPT -> GVIZ GOOGLE SHEET -> SAMPLE DATA NYATA)
+    // =========================================================================
+    async function loadData(isManualRefresh = false) {
+      const refreshIcon = document.getElementById("refreshIcon");
+      if (isManualRefresh) refreshIcon.classList.add("animate-spin");
+
+      const dateCtx = getWibDates();
+      document.getElementById("dateReferenceBadge").textContent =
+        `Hari Ini: ${dateCtx.todayStr} | Besok (Target H-1): ${dateCtx.tmrStr}`;
+
+      // 1. Jika URL Apps Script tersedia, gunakan endpoint server-side Apps Script
+      if (state.scriptUrl) {
+        try {
+          await fetchFromAppsScript(dateCtx);
+          refreshIcon.classList.remove("animate-spin");
+          return;
+        } catch (err) {
+          console.warn("Apps Script gagal, mencoba jalur langsung Google Sheet:", err);
+        }
+      }
+
+      // 2. Coba baca langsung via Google Visualization API (gviz/tq) tanpa cache
+      try {
+        await fetchFromGvizLive(dateCtx);
+        refreshIcon.classList.remove("animate-spin");
+        return;
+      } catch (err) {
+        console.warn("Jalur gviz langsung dibatasi akses privat/CORS, beralih ke pratinjau sampel struktur sheet MASTER:", err);
+      }
+
+      // 3. Fallback Pratinjau Interaktif dengan Sampel Data Nyata dari Sheet 'MASTER'
+      loadFallbackSampleData(dateCtx);
+      refreshIcon.classList.remove("animate-spin");
+    }
+
+    async function fetchFromAppsScript(dateCtx) {
+      // Tarik data sekaligus dalam 1x panggilan online agar filter, cari, & pindah halaman berjalan INSTAN (0ms)
+      const url = new URL(state.scriptUrl);
+      url.searchParams.set("status", "SEMUA");
+      url.searchParams.set("q", "");
+      url.searchParams.set("satuan", "");
+      url.searchParams.set("page", "1");
+      url.searchParams.set("limit", "15000");
+      url.searchParams.set("_t", Date.now()); // Anti-cache
+
+      const res = await fetch(url.toString(), { method: "GET", cache: "no-store" });
+      const json = await res.json();
+      if (json.status !== "ok") throw new Error(json.message || "Error Apps Script");
+
+      state.mode = "APPS_SCRIPT_FAST";
+      const idxMap = mapColumnIndices(json.headers || []);
+
+      // Simpan hanya 5 data utama + metadata H-1/H-3/Hari H agar memori browser sangat ringan
+      state.allRecords = (json.rows || []).map(r => {
+        const v = r.values;
+        const tmpt = idxMap.tmptLahir >= 0 ? String(v[idxMap.tmptLahir] || "").trim() : "";
+        const tgl = idxMap.tglLahir >= 0 ? String(v[idxMap.tglLahir] || "").trim() : "";
+        const ket = idxMap.ketDinas >= 0 ? String(v[idxMap.ketDinas] || "").trim() : "";
+        const cat = idxMap.catatan >= 0 ? String(v[idxMap.catatan] || "").trim() : "";
+        const waRaw = idxMap.wa >= 0 ? String(v[idxMap.wa] || "").trim() : "";
+
+        // Hitung ulang di client agar H-1 otomatis hilang jika tgl lahir masih lama (> 3 hari) & akurat untuk H-3..Hari H
+        const computedMeta = computeBirthdayMeta(tgl, ket, cat, dateCtx);
+        if (r.meta && typeof r.meta.isNonAktif === "boolean") {
+          computedMeta.isNonAktif = r.meta.isNonAktif;
+        }
+
+        return {
+          nama: String(v[idxMap.nama] || "-").trim(),
+          pkt: String(v[idxMap.pkt] || "-").trim(),
+          nrp: String(v[idxMap.nrp] || "-").trim(),
+          jabatan: String(v[idxMap.jabatan] || "-").trim(),
+          ttl: [tmpt, tgl].filter(Boolean).join(", ") || "-",
+          wa: formatWaNumber(waRaw),
+          meta: computedMeta
+        };
+      });
+
+      updateSourceBanner("LIVE APPS SCRIPT (RINGAN)", `Terhubung penuh (${state.allRecords.length.toLocaleString("id-ID")} baris) • Update: ${json.updatedAt} WIB`);
+      applyClientSideFilters();
+    }
+
+    async function fetchFromGvizLive(dateCtx) {
+      const gvizUrl = `https://docs.google.com/spreadsheets/d/${SPREADSHEET_ID}/gviz/tq?tqx=out:json&sheet=${encodeURIComponent(SHEET_NAME)}&_t=${Date.now()}`;
+      const res = await fetch(gvizUrl, { method: "GET", cache: "no-store" });
+      if (!res.ok) throw new Error("HTTP " + res.status);
+      const text = await res.text();
+
+      // Ekstrak JSON dari pembungkus google.visualization.Query.setResponse(...)
+      const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
+      if (!jsonMatch) throw new Error("Format respon tidak valid (Sheet mungkin belum dibagikan publik)");
+      const gviz = JSON.parse(jsonMatch[1]);
+      if (gviz.status === "error") throw new Error("Sheet membutuhkan izin akses");
+
+      const cols = gviz.table.cols.map((c, idx) => (c.label || c.id || `KOLOM_${idx + 1}`).trim());
+      const rows = gviz.table.rows || [];
+
+      state.mode = "GVIZ_LIVE";
+      const idxMap = mapColumnIndices(cols);
+      const records = [];
+
+      rows.forEach(r => {
+        const cells = r.c || [];
+        const getVal = (idx) => {
+          if (idx < 0 || !cells[idx]) return "";
+          const cell = cells[idx];
+          return cell.f !== undefined && cell.f !== null ? String(cell.f).trim() : (cell.v !== null ? String(cell.v).trim() : "");
+        };
+
+        const nama = getVal(idxMap.nama);
+        const nrp = getVal(idxMap.nrp);
+        if (!nama && !nrp) return;
+
+        const tglLahir = getVal(idxMap.tglLahir);
+        const tmptLahir = getVal(idxMap.tmptLahir);
+        const ketDinas = getVal(idxMap.ketDinas);
+        const catatan = getVal(idxMap.catatan);
+        const waRaw = getVal(idxMap.wa);
+        const meta = computeBirthdayMeta(tglLahir, ketDinas, catatan, dateCtx);
+
+        records.push({
+          nama: nama || "-",
+          pkt: getVal(idxMap.pkt) || "-",
+          nrp: nrp || "-",
+          jabatan: getVal(idxMap.jabatan) || "-",
+          ttl: [tmptLahir, tglLahir].filter(Boolean).join(", ") || "-",
+          wa: formatWaNumber(waRaw),
+          meta
+        });
+      });
+
+      state.allRecords = records;
+      updateSourceBanner("LIVE GOOGLE SHEET (RINGAN)", `Sinkronisasi langsung (${records.length.toLocaleString("id-ID")} baris) • ${dateCtx.todayStr}`);
+      applyClientSideFilters();
+    }
+
+    function loadFallbackSampleData(dateCtx) {
+      state.mode = "PREVIEW_FALLBACK";
+
+      const pad = n => String(n).padStart(2, "0");
+      const addDays = (d) => new Date(dateCtx.now.getTime() + d * 86400000);
+      const d0 = addDays(0), d1 = addDays(1), d2 = addDays(2), d3 = addDays(3);
+
+      const tglHariIni = `${pad(d0.getDate())}-${pad(d0.getMonth() + 1)}-1988`;
+      const tglH1 = `${pad(d1.getDate())}-${pad(d1.getMonth() + 1)}-1985`;
+      const tglH2 = `${pad(d2.getDate())}-${pad(d2.getMonth() + 1)}-1992`;
+      const tglH3 = `${pad(d3.getDate())}-${pad(d3.getMonth() + 1)}-1996`;
+
+      const sampleRaw = [
+        { nama: "ANDI WIJAYA, S.T.", pkt: "KAPTEN CZI", nrp: "11110023190888", jabatan: "PASI KONSTRUKSI", tmpt: "SURABAYA", tgl: tglHariIni, ket: "AKTIF", wa: "6281234567890" },
+        { nama: "BUDI SANTOSO, S.H.", pkt: "MAYOR INF", nrp: "11080014250585", jabatan: "DANRAMIL 0901/CIMAHI TENGAH", tmpt: "BANDUNG", tgl: tglH1, ket: "AKTIF", wa: "6281298765432" },
+        { nama: "AGUS HERMAWAN", pkt: "SERKA", nrp: "21130048120992", jabatan: "BAMIN LOGISTIK KOMPI A", tmpt: "GARUT", tgl: tglH2, ket: "AKTIF", wa: "" },
+        { nama: "DEDI KURNIAWAN", pkt: "KOPTU", nrp: "31160198231196", jabatan: "TAMUDI POKPIM", tmpt: "SUBANG", tgl: tglH3, ket: "AKTIF", wa: "" },
+        { nama: "HENDRA PRASETYA, M.Han.", pkt: "LETKOL SUS", nrp: "542091", jabatan: "KASUBDIS MATRA UDARA", tmpt: "JAKARTA", tgl: "15-08-1980", ket: "AKTIF", wa: "" },
+        { nama: "ARIF WICAKSONO", pkt: "KOLONEL PNB", nrp: "519874", jabatan: "KADISOPS LANUD", tmpt: "YOGYAKARTA", tgl: "19-06-1975", ket: "PENSIUN", wa: "" }
+      ];
+
+      state.allRecords = sampleRaw.map(row => ({
+        nama: row.nama,
+        pkt: row.pkt,
+        nrp: row.nrp,
+        jabatan: row.jabatan,
+        ttl: `${row.tmpt}, ${row.tgl}`,
+        wa: formatWaNumber(row.wa),
+        meta: computeBirthdayMeta(row.tgl, row.ket, "", dateCtx)
+      }));
+
+      updateSourceBanner(
+        "MODE PRATINJAU (RINGAN)",
+        "Menampilkan 5 kolom utama, Radar 3 Hari Berturut-turut, Hari Ini Ultah & WA. Klik 'Sumber Data' untuk atur URL."
+      );
+      applyClientSideFilters();
+    }
+
+    function mapColumnIndices(headers) {
+      const upper = headers.map(h => String(h || "").toUpperCase());
+      return {
+        nrp: upper.findIndex(h => h === "NRP"),
+        pkt: upper.findIndex(h => h === "PKT"),
+        nama: upper.findIndex(h => h === "NAMA"),
+        jabatan: upper.findIndex(h => h.includes("JABATAN BARU")),
+        ketDinas: upper.findIndex(h => h.includes("KET DINAS")),
+        catatan: upper.findIndex(h => h === "CATATAN"),
+        tmptLahir: upper.findIndex(h => h.includes("TEMPAT LAHIR") || h.includes("TMPT LAHIR")),
+        tglLahir: upper.findIndex(h => h.includes("TGL LAHIR")),
+        wa: upper.findIndex(h => h === "WA" || h.includes("WHATSAPP") || h.includes("NO HP") || h.includes("TELEPON") || h.includes("HP"))
+      };
+    }
+
+    function formatWaNumber(raw) {
+      if (!raw) return "";
+      let digits = String(raw).replace(/\D/g, "");
+      if (!digits) return "";
+      if (digits.startsWith("0")) digits = "62" + digits.slice(1);
+      else if (digits.startsWith("8")) digits = "62" + digits;
+      return digits.length >= 9 ? digits : "";
+    }
+
+    function buildWaLink(rec) {
+      const m = rec.meta;
+      const headerData = `*DATA PERSONEL*\n` +
+        `Nama : ${rec.nama}\n` +
+        `Pangkat : ${rec.pkt}\n` +
+        `NRP : ${rec.nrp}\n` +
+        `Jabatan Baru : ${rec.jabatan}\n` +
+        `Tempat, Tgl Lahir : ${rec.ttl}`;
+
+      let fullMessage = headerData;
+
+      // Ucapan ulang tahun hanya ditambahkan jika sudah masuk masa ultah (Hari H atau H-3 s.d. H-1)
+      if (m.isWithin3Days) {
+        let ucapan = `Selamat Ulang Tahun ${rec.pkt} ${rec.nama}, semoga senantiasa diberikan kesehatan, kesuksesan, dan kelancaran dalam menjalankan tugas.`;
+        if (m.daysUntil === 1) {
+          ucapan = `Menjelang hari ulang tahun besok (${m.usiaNext}), selamat menyongsong usia baru ${rec.pkt} ${rec.nama}. Semoga sehat dan sukses selalu.`;
+        } else if (m.daysUntil === 2 || m.daysUntil === 3) {
+          ucapan = `H-${m.daysUntil} menjelang hari ulang tahun (${m.usiaNext}), doa terbaik untuk kesehatan dan kesuksesan ${rec.pkt} ${rec.nama}.`;
+        }
+        fullMessage = `${headerData}\n\n${ucapan}`;
+      }
+
+      const text = encodeURIComponent(fullMessage);
+      return rec.wa ? `https://wa.me/${rec.wa}?text=${text}` : `https://wa.me/?text=${text}`;
+    }
+
+    // =========================================================================
+    // FILTERING, PENCARIAN & RENDERING
+    // =========================================================================
+    function applyClientSideFilters() {
+      const q = state.searchQuery.toLowerCase();
+      const st = state.filterStatus;
+
+      const filtered = state.allRecords.filter(rec => {
+        if (st === "AKTIF" && rec.meta.isNonAktif) return false;
+        if (st === "RADAR_3_HARI" && (!rec.meta.isWithin3Days || rec.meta.isNonAktif)) return false;
+        if (st === "BESOK_ULTAH" && (!rec.meta.isBesokUltah || rec.meta.isNonAktif)) return false;
+        if (st === "HARI_INI_ULTAH" && (!rec.meta.isHariIniUltah || rec.meta.isNonAktif)) return false;
+
+        if (q) {
+          const hay = `${rec.nama} ${rec.pkt} ${rec.nrp} ${rec.jabatan} ${rec.ttl}`.toLowerCase();
+          if (!hay.includes(q)) return false;
+        }
+        return true;
+      });
+
+      // Urutkan otomatis dari Hari Ini (0), H-1 (1), H-2 (2), H-3 (3) saat mode Radar 3 Hari aktif
+      if (st === "RADAR_3_HARI") {
+        filtered.sort((a, b) => (a.meta.daysUntil ?? 99) - (b.meta.daysUntil ?? 99));
+      }
+
+      state.filteredRecords = filtered;
+      renderDashboard();
+    }
+
+    function renderDashboard() {
+      // 1. Update Angka Statistik langsung dari memori sesi aktif
+      const activeWithin3Days = state.allRecords.filter(r => r.meta.isWithin3Days && !r.meta.isNonAktif);
+      const besokCount = state.allRecords.filter(r => r.meta.isBesokUltah && !r.meta.isNonAktif).length;
+      const hariIniCount = state.allRecords.filter(r => r.meta.isHariIniUltah && !r.meta.isNonAktif).length;
+      const aktifCount = state.allRecords.filter(r => !r.meta.isNonAktif).length;
+
+      document.getElementById("statRadar3Hari").textContent = activeWithin3Days.length.toLocaleString("id-ID");
+      document.getElementById("statBesok").textContent = besokCount.toLocaleString("id-ID");
+      document.getElementById("statHariIni").textContent = hariIniCount.toLocaleString("id-ID");
+      document.getElementById("statAktif").textContent = aktifCount.toLocaleString("id-ID");
+      document.getElementById("statSemua").textContent = state.allRecords.length.toLocaleString("id-ID");
+
+      // Render Banner Info Ultah 3 Hari Berturut-turut (H-3, H-2, H-1, Hari H)
+      renderThreeDayBanner(activeWithin3Days);
+
+      // 2. Paginasi & Render Baris Tabel (maksimal 30 baris per tampilan agar DOM sangat ringan)
+      const totalItems = state.filteredRecords.length;
+      const totalPages = Math.max(1, Math.ceil(totalItems / state.limit));
+      const currentPage = Math.min(state.page, totalPages);
+      state.page = currentPage;
+      const startNumber = (currentPage - 1) * state.limit;
+      const pageRows = state.filteredRecords.slice(startNumber, startNumber + state.limit);
+
+      const tbody = document.getElementById("tableBody");
+      if (!pageRows.length) {
+        tbody.innerHTML = `<tr>
+          <td colspan="9" class="py-12 text-center text-slate-400">
+            Tidak ada personel yang sesuai dengan filter atau pencarian saat ini.
+          </td>
+        </tr>`;
+      } else {
+        tbody.innerHTML = pageRows.map((rec, idx) => {
+          const m = rec.meta;
+
+          // Kolom H-1 / Countdown: HILANG (kosong '—') jika tanggal lahir masih lama (> 3 hari) atau sudah Hari H
+          let badgeH1 = `<span class="text-slate-600 font-mono-code text-xs">—</span>`;
+          if (m.daysUntil === 1) {
+            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+              🎂 H-1 BESOK (${escapeHtml(m.labelH1)})
+            </span>`;
+          } else if (m.daysUntil === 2 || m.daysUntil === 3) {
+            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/40">
+              ⏳ H-${m.daysUntil} (H-1: ${escapeHtml(m.labelH1)})
+            </span>`;
+          }
+
+          // Kolom Baru: Hari Ini Ulang Tahun
+          let badgeHariIni = `<span class="text-slate-600 text-xs">—</span>`;
+          if (m.isHariIniUltah) {
+            badgeHariIni = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
+              🎉 HARI INI ULTAH (${escapeHtml(m.usiaNext)})
+            </span>`;
+          } else if (m.daysUntil >= 1 && m.daysUntil <= 3) {
+            badgeHariIni = `<span class="text-[11px] font-semibold text-amber-300/90">Menjelang (${escapeHtml(m.usiaNext)})</span>`;
+          }
+
+          const rowHighlight = m.isHariIniUltah
+            ? "bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]"
+            : (m.isBesokUltah ? "bg-amber-500/[0.06] hover:bg-amber-500/[0.12]" : "hover:bg-sky-500/[0.07]");
+
+          const waHref = buildWaLink(rec);
+
+          return `<tr onclick="openPersonDetail(${startNumber + idx})" class="${rowHighlight} transition cursor-pointer">
+            <td class="py-3 px-3 text-slate-400 font-mono-code text-xs">${startNumber + idx + 1}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${badgeH1}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${badgeHariIni}</td>
+            <td class="py-3 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(rec.nama)}</td>
+            <td class="py-3 px-3 text-xs font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(rec.pkt)}</td>
+            <td class="py-3 px-3 font-mono-code text-xs text-sky-400 font-semibold whitespace-nowrap">${escapeHtml(rec.nrp)}</td>
+            <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.jabatan)}</td>
+            <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.ttl)}</td>
+            <td class="py-3 px-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
+              <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="${rec.wa ? 'Chat WA ' + rec.wa : 'Kirim Ucapan via WhatsApp'}"
+                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-sm">
+                <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
+                <span>WA</span>
+              </a>
+            </td>
+          </tr>`;
+        }).join("");
+      }
+
+      document.getElementById("paginationInfo").textContent =
+        `Menampilkan ${pageRows.length} dari ${totalItems.toLocaleString("id-ID")} data personel`;
+      document.getElementById("pageIndicator").textContent = `${currentPage} / ${totalPages}`;
+      document.getElementById("btnPrev").disabled = currentPage <= 1;
+      document.getElementById("btnNext").disabled = currentPage >= totalPages;
+    }
+
+    function renderThreeDayBanner(list) {
+      const banner = document.getElementById("threeDayBanner");
+      const grid = document.getElementById("threeDayTimeline");
+      if (!list.length) {
+        banner.classList.add("hidden");
+        return;
+      }
+
+      const groups = [
+        { day: 0, title: "🎉 HARI INI ULTAH", color: "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" },
+        { day: 1, title: "🎂 BESOK (H-1)", color: "border-amber-400/40 bg-amber-500/10 text-amber-300" },
+        { day: 2, title: "⏳ 2 HARI LAGI (H-2)", color: "border-sky-400/40 bg-sky-500/10 text-sky-300" },
+        { day: 3, title: "📅 3 HARI LAGI (H-3)", color: "border-indigo-400/40 bg-indigo-500/10 text-indigo-300" }
+      ];
+
+      grid.innerHTML = groups.map(g => {
+        const items = list.filter(r => r.meta.daysUntil === g.day);
+        const names = items.length
+          ? items.slice(0, 3).map(r => `${r.pkt} ${r.nama}`).join(", ") + (items.length > 3 ? ` (+${items.length - 3} lainnya)` : "")
+          : "Tidak ada personel";
+
+        return `<div class="p-2.5 rounded-xl border ${g.color}">
+          <div class="flex items-center justify-between font-bold text-[11px]">
+            <span>${g.title}</span>
+            <span class="px-1.5 py-0.2 rounded bg-black/30">${items.length}</span>
+          </div>
+          <div class="text-[11px] text-slate-200 mt-1 line-clamp-2">${escapeHtml(names)}</div>
+        </div>`;
+      }).join("");
+
+      banner.classList.remove("hidden");
+    }
+
+    // =========================================================================
+    // INTERAKSI FILTER, MODAL DETAIL & PENGATURAN URL
+    // =========================================================================
+    function setFilterStatus(newStatus) {
+      state.filterStatus = newStatus;
+      state.page = 1;
+
+      document.querySelectorAll(".stat-card").forEach(c => c.classList.remove("active-card"));
+      const activeEl = document.getElementById("card-" + newStatus);
+      if (activeEl) activeEl.classList.add("active-card");
+
+      applyClientSideFilters();
+    }
+
+    let searchDebounce = null;
+    function handleSearchInput() {
+      clearTimeout(searchDebounce);
+      searchDebounce = setTimeout(() => {
+        applyFilters();
+      }, 150);
+    }
+
+    function applyFilters() {
+      state.searchQuery = document.getElementById("searchInput").value.trim();
+      state.page = 1;
+      applyClientSideFilters();
+    }
+
+    function resetFilters() {
+      document.getElementById("searchInput").value = "";
+      state.searchQuery = "";
+      setFilterStatus("RADAR_3_HARI");
+    }
+
+    function changePage(delta) {
+      state.page = Math.max(1, state.page + delta);
+      renderDashboard();
+    }
+
+    function updateSourceBanner(badgeText, detailText) {
+      document.getElementById("sourceBadge").textContent = badgeText;
+      document.getElementById("sourceDetail").textContent = detailText;
+      document.getElementById("syncStatusText").textContent = `${badgeText} • Tanpa Cache Lokal`;
+    }
+
+    function openPersonDetail(absoluteIndex) {
+      const rec = state.filteredRecords[absoluteIndex];
+      if (!rec) return;
+
+      document.getElementById("modalPersonName").textContent = rec.nama;
+      document.getElementById("modalPersonSub").textContent = `${rec.pkt} • NRP: ${rec.nrp}`;
+
+      const fields = [];
+      if (rec.meta.isWithin3Days) {
+        const statusUltahText = rec.meta.isHariIniUltah
+          ? `🎉 HARI INI ULTAH (${rec.meta.usiaNext})`
+          : `⏳ H-${rec.meta.daysUntil} Menjelang Ultah (H-1: ${rec.meta.labelH1})`;
+        fields.push({ label: "STATUS ULANG TAHUN", val: statusUltahText, highlight: true });
+      }
+
+      fields.push(
+        { label: "NAMA PERSONEL", val: rec.nama },
+        { label: "PANGKAT", val: rec.pkt },
+        { label: "NRP", val: rec.nrp },
+        { label: "JABATAN BARU", val: rec.jabatan },
+        { label: "TEMPAT, TANGGAL LAHIR", val: rec.ttl }
+      );
+
+      const waHref = buildWaLink(rec);
+      const waBtnLabel = rec.meta.isWithin3Days
+        ? "💬 Kirim Ucapan Selamat Ulang Tahun via WhatsApp"
+        : "💬 Kirim Data Personel via WhatsApp";
+
+      document.getElementById("modalDetailGrid").innerHTML = fields.map(f => `
+        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/10 border border-amber-400/40' : 'bg-slate-900/90 border border-slate-800'}">
+          <div class="text-[10px] font-bold uppercase tracking-wider ${f.highlight ? 'text-amber-300' : 'text-sky-400'}">${escapeHtml(f.label)}</div>
+          <div class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5 break-words">${escapeHtml(f.val)}</div>
+        </div>
+      `).join("") + `
+        <div class="sm:col-span-2 pt-1">
+          <a href="${waHref}" target="_blank" rel="noopener noreferrer"
+             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition">
+            <span>${waBtnLabel}</span>
+          </a>
+        </div>
+      `;
+
+      const modal = document.getElementById("detailModal");
+      modal.classList.remove("hidden");
+      modal.classList.add("flex");
+    }
+
+    function closeDetailModal() {
+      const modal = document.getElementById("detailModal");
+      modal.classList.add("hidden");
+      modal.classList.remove("flex");
+    }
+
+    function toggleConfigModal() {
+      const modal = document.getElementById("configModal");
+      const isHidden = modal.classList.contains("hidden");
+      if (isHidden) {
+        document.getElementById("appsScriptUrlInput").value = state.scriptUrl;
+        document.getElementById("configFeedback").classList.add("hidden");
+        modal.classList.remove("hidden");
+        modal.classList.add("flex");
+      } else {
+        modal.classList.add("hidden");
+        modal.classList.remove("flex");
+      }
+    }
+
+    function saveScriptUrl() {
+      const val = document.getElementById("appsScriptUrlInput").value.trim();
+      const fb = document.getElementById("configFeedback");
+      if (val && !val.startsWith("https://script.google.com/")) {
+        fb.textContent = "URL harus diawali dengan https://script.google.com/...";
+        fb.className = "px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
+        fb.classList.remove("hidden");
+        return;
+      }
+      state.scriptUrl = val;
+      localStorage.setItem("master_personel_exec_url", val);
+      state.page = 1;
+      toggleConfigModal();
+      loadData(true);
+    }
+
+    function clearScriptUrl() {
+      state.scriptUrl = DEFAULT_APPS_SCRIPT_URL;
+      localStorage.removeItem("master_personel_exec_url");
+      document.getElementById("appsScriptUrlInput").value = DEFAULT_APPS_SCRIPT_URL;
+      state.page = 1;
+      toggleConfigModal();
+      loadData(true);
+    }
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    // Muat data otomatis saat halaman siap
+    window.addEventListener("DOMContentLoaded", () => {
+      loadData(false);
+    });
+  </script>
+</body>
+</html>
