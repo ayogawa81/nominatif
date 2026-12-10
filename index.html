@@ -12,6 +12,10 @@
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
+  <!-- Preconnect ke Google Apps Script agar koneksi awal jauh lebih cepat -->
+  <link rel="preconnect" href="https://script.google.com" crossorigin>
+  <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
+
   <!-- Font Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -137,6 +141,18 @@
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span>Install App</span>
         </button>
+
+        <!-- Pengaturan Auto Refresh Live -->
+        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-emerald-500/30 text-xs">
+          <span id="autoPulse" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
+          <label for="autoRefreshSelect" class="text-[11px] font-bold text-emerald-300 hidden sm:inline">Auto:</label>
+          <select id="autoRefreshSelect" onchange="updateAutoRefreshInterval()" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
+            <option value="30000" class="bg-slate-900" selected>30 Detik</option>
+            <option value="60000" class="bg-slate-900">1 Menit</option>
+            <option value="300000" class="bg-slate-900">5 Menit</option>
+            <option value="0" class="bg-slate-900">Off</option>
+          </select>
+        </div>
 
         <button onclick="loadData(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40 transition shadow-lg shadow-sky-950/50">
           <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
@@ -369,7 +385,7 @@
     const SPREADSHEET_ID = "1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk";
     const SHEET_NAME = "MASTER";
     // URL Web App Apps Script (/exec) terbaru terpasang permanen:
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbzzqMDPubiYNVugO2dV6OeigHsIX9gYFF_5pgcN3AuuSwEcv-uYHuWkGcqfIun2gclh/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXDKvMvYVKfutJBKZcFRnBz57GaN2yJU75ADOVRJpg8o3H9kqVYgC1zEIZOm4yCH7UBA/exec";
 
     let state = {
       scriptUrl: DEFAULT_APPS_SCRIPT_URL,
@@ -379,7 +395,10 @@
       limit: 30,
       allRecords: [],
       filteredRecords: [],
-      mode: "INIT"
+      mode: "INIT",
+      autoRefreshMs: 30000,
+      autoTimerId: null,
+      isFetching: false
     };
     localStorage.setItem("master_personel_exec_url", DEFAULT_APPS_SCRIPT_URL);
 
@@ -516,7 +535,10 @@
     // =========================================================================
     // MEMUAT DATA LIVE (APPS SCRIPT -> GVIZ GOOGLE SHEET -> SAMPLE DATA NYATA)
     // =========================================================================
-    async function loadData(isManualRefresh = false) {
+    async function loadData(isManualRefresh = false, isSilentBackground = false) {
+      if (state.isFetching && isSilentBackground) return;
+      state.isFetching = true;
+
       const refreshIcon = document.getElementById("refreshIcon");
       if (isManualRefresh) refreshIcon.classList.add("animate-spin");
 
@@ -524,50 +546,37 @@
       document.getElementById("dateReferenceBadge").textContent =
         `Hari Ini: ${dateCtx.todayStr} | Besok (Target H-1): ${dateCtx.tmrStr}`;
 
-      // 1. Jika URL Apps Script tersedia, gunakan endpoint server-side Apps Script
-      if (state.scriptUrl) {
+      try {
+        // 1. Jika URL Apps Script tersedia, gunakan endpoint server-side Apps Script
+        if (state.scriptUrl) {
+          try {
+            await fetchFromAppsScript(dateCtx, isSilentBackground);
+            return;
+          } catch (err) {
+            console.warn("Apps Script gagal, mencoba jalur langsung Google Sheet:", err);
+          }
+        }
+
+        // 2. Coba baca langsung via Google Visualization API (gviz/tq) tanpa cache
         try {
-          await fetchFromAppsScript(dateCtx);
-          refreshIcon.classList.remove("animate-spin");
+          await fetchFromGvizLive(dateCtx);
           return;
         } catch (err) {
-          console.warn("Apps Script gagal, mencoba jalur langsung Google Sheet:", err);
+          console.warn("Jalur gviz langsung dibatasi akses privat/CORS, beralih ke pratinjau sampel struktur sheet MASTER:", err);
         }
-      }
 
-      // 2. Coba baca langsung via Google Visualization API (gviz/tq) tanpa cache
-      try {
-        await fetchFromGvizLive(dateCtx);
+        // 3. Fallback Pratinjau Interaktif dengan Sampel Data Nyata dari Sheet 'MASTER'
+        if (!isSilentBackground) {
+          loadFallbackSampleData(dateCtx);
+        }
+      } finally {
+        state.isFetching = false;
         refreshIcon.classList.remove("animate-spin");
-        return;
-      } catch (err) {
-        console.warn("Jalur gviz langsung dibatasi akses privat/CORS, beralih ke pratinjau sampel struktur sheet MASTER:", err);
       }
-
-      // 3. Fallback Pratinjau Interaktif dengan Sampel Data Nyata dari Sheet 'MASTER'
-      loadFallbackSampleData(dateCtx);
-      refreshIcon.classList.remove("animate-spin");
     }
 
-    async function fetchFromAppsScript(dateCtx) {
-      // Tarik data sekaligus dalam 1x panggilan online agar filter, cari, & pindah halaman berjalan INSTAN (0ms)
-      const url = new URL(state.scriptUrl);
-      url.searchParams.set("status", "SEMUA");
-      url.searchParams.set("q", "");
-      url.searchParams.set("satuan", "");
-      url.searchParams.set("page", "1");
-      url.searchParams.set("limit", "15000");
-      url.searchParams.set("_t", Date.now()); // Anti-cache
-
-      const res = await fetch(url.toString(), { method: "GET", cache: "no-store" });
-      const json = await res.json();
-      if (json.status !== "ok") throw new Error(json.message || "Error Apps Script");
-
-      state.mode = "APPS_SCRIPT_FAST";
-      const idxMap = mapColumnIndices(json.headers || []);
-
-      // Simpan hanya 5 data utama + metadata H-1/H-3/Hari H agar memori browser sangat ringan
-      state.allRecords = (json.rows || []).map(r => {
+    async function fetchFromAppsScript(dateCtx, isSilentBackground = false) {
+      const parseRows = (rawRows, idxMap) => (rawRows || []).map(r => {
         const v = r.values;
         const tmpt = idxMap.tmptLahir >= 0 ? String(v[idxMap.tmptLahir] || "").trim() : "";
         const tgl = idxMap.tglLahir >= 0 ? String(v[idxMap.tglLahir] || "").trim() : "";
@@ -575,7 +584,6 @@
         const cat = idxMap.catatan >= 0 ? String(v[idxMap.catatan] || "").trim() : "";
         const waRaw = idxMap.wa >= 0 ? String(v[idxMap.wa] || "").trim() : "";
 
-        // Hitung ulang di client agar H-1 otomatis hilang jika tgl lahir masih lama (> 3 hari) & akurat untuk H-3..Hari H
         const computedMeta = computeBirthdayMeta(tgl, ket, cat, dateCtx);
         if (r.meta && typeof r.meta.isNonAktif === "boolean") {
           computedMeta.isNonAktif = r.meta.isNonAktif;
@@ -592,8 +600,69 @@
         };
       });
 
-      updateSourceBanner("LIVE APPS SCRIPT (RINGAN)", `Terhubung penuh (${state.allRecords.length.toLocaleString("id-ID")} baris) • Update: ${json.updatedAt} WIB`);
+      // Jika pembaruan otomatis di latar belakang (silent), langsung tarik penuh tanpa kedip layar
+      if (isSilentBackground && state.allRecords.length > 0) {
+        const fullUrl = new URL(state.scriptUrl);
+        fullUrl.searchParams.set("status", "SEMUA");
+        fullUrl.searchParams.set("q", "");
+        fullUrl.searchParams.set("satuan", "");
+        fullUrl.searchParams.set("page", "1");
+        fullUrl.searchParams.set("limit", "15000");
+        fullUrl.searchParams.set("_t", Date.now());
+
+        const res = await fetch(fullUrl.toString(), { method: "GET", cache: "no-store" });
+        const fullJson = await res.json();
+        if (fullJson && fullJson.status === "ok" && Array.isArray(fullJson.rows)) {
+          const idxMap = mapColumnIndices(fullJson.headers || []);
+          state.allRecords = parseRows(fullJson.rows, idxMap);
+          const nowJam = new Date().toLocaleTimeString("id-ID", { hour12: false });
+          updateSourceBanner("AUTO-LIVE AKTIF", `Sinkron otomatis (${state.allRecords.length.toLocaleString("id-ID")} baris) • Cek terakhir: ${nowJam} WIB`);
+          applyClientSideFilters();
+        }
+        return;
+      }
+
+      // LANGKAH 1 (FAST FIRST PAINT): Tarik cepat data prioritas agar tabel langsung muncul < 1 detik
+      const fastUrl = new URL(state.scriptUrl);
+      fastUrl.searchParams.set("status", "SEMUA");
+      fastUrl.searchParams.set("q", "");
+      fastUrl.searchParams.set("satuan", "");
+      fastUrl.searchParams.set("page", "1");
+      fastUrl.searchParams.set("limit", "150");
+      fastUrl.searchParams.set("_t", Date.now());
+
+      const fastRes = await fetch(fastUrl.toString(), { method: "GET", cache: "no-store" });
+      const fastJson = await fastRes.json();
+      if (fastJson.status !== "ok") throw new Error(fastJson.message || "Error Apps Script");
+
+      state.mode = "APPS_SCRIPT_FAST";
+      const idxMap = mapColumnIndices(fastJson.headers || []);
+
+      // Tampilkan batch awal seketika
+      state.allRecords = parseRows(fastJson.rows, idxMap);
+      updateSourceBanner("MEMUAT PENUH...", `Menampilkan batch awal • Menarik sisa seluruh data di latar belakang...`);
       applyClientSideFilters();
+
+      // LANGKAH 2 (BACKGROUND SYNC): Tarik sisa seluruh data di latar belakang tanpa memblokir layar
+      const fullUrl = new URL(state.scriptUrl);
+      fullUrl.searchParams.set("status", "SEMUA");
+      fullUrl.searchParams.set("q", "");
+      fullUrl.searchParams.set("satuan", "");
+      fullUrl.searchParams.set("page", "1");
+      fullUrl.searchParams.set("limit", "15000");
+      fullUrl.searchParams.set("_t", Date.now());
+
+      fetch(fullUrl.toString(), { method: "GET", cache: "no-store" })
+        .then(r => r.json())
+        .then(fullJson => {
+          if (fullJson && fullJson.status === "ok" && Array.isArray(fullJson.rows)) {
+            state.allRecords = parseRows(fullJson.rows, idxMap);
+            const nowJam = new Date().toLocaleTimeString("id-ID", { hour12: false });
+            updateSourceBanner("AUTO-LIVE AKTIF", `Terhubung penuh (${state.allRecords.length.toLocaleString("id-ID")} baris) • Cek terakhir: ${nowJam} WIB`);
+            applyClientSideFilters();
+          }
+        })
+        .catch(() => {});
     }
 
     async function fetchFromGvizLive(dateCtx) {
@@ -893,14 +962,19 @@
     // =========================================================================
     // INTERAKSI FILTER, MODAL DETAIL & PENGATURAN URL
     // =========================================================================
+    function updateSourceBanner(badgeText, detailText) {
+      const badge = document.getElementById("sourceBadge");
+      const detail = document.getElementById("sourceDetail");
+      if (badge) badge.textContent = badgeText;
+      if (detail) detail.textContent = detailText;
+    }
+
     function setFilterStatus(newStatus) {
       state.filterStatus = newStatus;
       state.page = 1;
-
-      document.querySelectorAll(".stat-card").forEach(c => c.classList.remove("active-card"));
+      document.querySelectorAll(".stat-card").forEach(el => el.classList.remove("active-card"));
       const activeEl = document.getElementById("card-" + newStatus);
       if (activeEl) activeEl.classList.add("active-card");
-
       applyClientSideFilters();
     }
 
@@ -908,14 +982,10 @@
     function handleSearchInput() {
       clearTimeout(searchDebounce);
       searchDebounce = setTimeout(() => {
-        applyFilters();
+        state.searchQuery = document.getElementById("searchInput").value.trim();
+        state.page = 1;
+        applyClientSideFilters();
       }, 150);
-    }
-
-    function applyFilters() {
-      state.searchQuery = document.getElementById("searchInput").value.trim();
-      state.page = 1;
-      applyClientSideFilters();
     }
 
     function resetFilters() {
@@ -925,54 +995,49 @@
     }
 
     function changePage(delta) {
-      state.page = Math.max(1, state.page + delta);
+      const totalPages = Math.max(1, Math.ceil(state.filteredRecords.length / state.limit));
+      state.page = Math.min(totalPages, Math.max(1, state.page + delta));
       renderDashboard();
     }
 
-    function updateSourceBanner(badgeText, detailText) {
-      document.getElementById("sourceBadge").textContent = badgeText;
-      document.getElementById("sourceDetail").textContent = detailText;
-      document.getElementById("syncStatusText").textContent = `${badgeText} • Tanpa Cache Lokal`;
-    }
-
-    function openPersonDetail(absoluteIndex) {
-      const rec = state.filteredRecords[absoluteIndex];
+    function openPersonDetail(idx) {
+      const rec = state.filteredRecords[idx];
       if (!rec) return;
 
       document.getElementById("modalPersonName").textContent = rec.nama;
       document.getElementById("modalPersonSub").textContent = `${rec.pkt} • NRP: ${rec.nrp}`;
 
-      const fields = [];
-      if (rec.meta.isWithin3Days) {
-        const statusUltahText = rec.meta.isHariIniUltah
-          ? `🎉 HARI INI ULTAH (${rec.meta.usiaNext})`
-          : `⏳ H-${rec.meta.daysUntil} Menjelang Ultah (H-1: ${rec.meta.labelH1})`;
-        fields.push({ label: "STATUS ULANG TAHUN", val: statusUltahText, highlight: true });
-      }
+      const grid = document.getElementById("modalDetailGrid");
+      const fields = [
+        { label: "NAMA PERSONEL", value: rec.nama },
+        { label: "PANGKAT", value: rec.pkt },
+        { label: "NRP", value: rec.nrp },
+        { label: "JABATAN BARU", value: rec.jabatan },
+        { label: "TEMPAT, TANGGAL LAHIR", value: rec.ttl }
+      ];
 
-      fields.push(
-        { label: "NAMA PERSONEL", val: rec.nama },
-        { label: "PANGKAT", val: rec.pkt },
-        { label: "NRP", val: rec.nrp },
-        { label: "JABATAN BARU", val: rec.jabatan },
-        { label: "TEMPAT, TANGGAL LAHIR", val: rec.ttl }
-      );
+      if (rec.meta.isWithin3Days) {
+        let statusUltah = `🎉 HARI INI ULANG TAHUN (${rec.meta.usiaNext})`;
+        if (rec.meta.daysUntil === 1) statusUltah = `🎂 BESOK ULTAH — H-1: ${rec.meta.labelH1} (${rec.meta.usiaNext})`;
+        else if (rec.meta.daysUntil >= 2) statusUltah = `⏳ H-${rec.meta.daysUntil} Menjelang Ultah — H-1: ${rec.meta.labelH1} (${rec.meta.usiaNext})`;
+        fields.unshift({ label: "INFO ULANG TAHUN", value: statusUltah, highlight: true });
+      }
 
       const waHref = buildWaLink(rec);
       const waBtnLabel = rec.meta.isWithin3Days
-        ? "💬 Kirim Ucapan Selamat Ulang Tahun via WhatsApp"
-        : "💬 Kirim Data Personel via WhatsApp";
+        ? "Kirim Ucapan Selamat Ulang Tahun via WhatsApp"
+        : "Kirim Data Personel via WhatsApp";
 
-      document.getElementById("modalDetailGrid").innerHTML = fields.map(f => `
-        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/10 border border-amber-400/40' : 'bg-slate-900/90 border border-slate-800'}">
+      grid.innerHTML = fields.map(f => `
+        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/15 border border-amber-400/40 sm:col-span-2' : 'bg-slate-900/80 border border-slate-800'}">
           <div class="text-[10px] font-bold uppercase tracking-wider ${f.highlight ? 'text-amber-300' : 'text-sky-400'}">${escapeHtml(f.label)}</div>
-          <div class="text-xs sm:text-sm font-semibold text-slate-100 mt-0.5 break-words">${escapeHtml(f.val)}</div>
+          <div class="text-xs sm:text-sm font-bold text-white mt-1">${escapeHtml(f.value)}</div>
         </div>
       `).join("") + `
-        <div class="sm:col-span-2 pt-1">
+        <div class="sm:col-span-2 pt-2">
           <a href="${waHref}" target="_blank" rel="noopener noreferrer"
-             class="w-full inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition">
-            <span>${waBtnLabel}</span>
+             class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-lg">
+            <span>💬 ${waBtnLabel}</span>
           </a>
         </div>
       `;
@@ -992,7 +1057,7 @@
       const modal = document.getElementById("configModal");
       const isHidden = modal.classList.contains("hidden");
       if (isHidden) {
-        document.getElementById("appsScriptUrlInput").value = state.scriptUrl;
+        document.getElementById("appsScriptUrlInput").value = state.scriptUrl || "";
         document.getElementById("configFeedback").classList.add("hidden");
         modal.classList.remove("hidden");
         modal.classList.add("flex");
@@ -1005,39 +1070,81 @@
     function saveScriptUrl() {
       const val = document.getElementById("appsScriptUrlInput").value.trim();
       const fb = document.getElementById("configFeedback");
-      if (val && !val.startsWith("https://script.google.com/")) {
-        fb.textContent = "URL harus diawali dengan https://script.google.com/...";
-        fb.className = "px-3 py-2 rounded-lg text-xs font-semibold bg-rose-500/20 text-rose-300 border border-rose-500/40";
-        fb.classList.remove("hidden");
+      if (!val.startsWith("https://script.google.com/")) {
+        fb.textContent = "❌ URL harus diawali https://script.google.com/...";
+        fb.className = "px-3 py-2 rounded-lg text-xs font-semibold bg-red-500/20 text-red-300 border border-red-500/40";
         return;
       }
       state.scriptUrl = val;
       localStorage.setItem("master_personel_exec_url", val);
-      state.page = 1;
       toggleConfigModal();
-      loadData(true);
+      loadData(true, false);
     }
 
     function clearScriptUrl() {
       state.scriptUrl = DEFAULT_APPS_SCRIPT_URL;
-      localStorage.removeItem("master_personel_exec_url");
-      document.getElementById("appsScriptUrlInput").value = DEFAULT_APPS_SCRIPT_URL;
-      state.page = 1;
+      localStorage.setItem("master_personel_exec_url", DEFAULT_APPS_SCRIPT_URL);
       toggleConfigModal();
-      loadData(true);
+      loadData(true, false);
     }
 
     function escapeHtml(str) {
-      return String(str)
+      return String(str ?? "")
         .replace(/&/g, "&amp;")
         .replace(/</g, "&lt;")
         .replace(/>/g, "&gt;")
         .replace(/"/g, "&quot;");
     }
 
+    // =========================================================================
+    // KONTROL AUTO-REFRESH LIVE OTOMATIS
+    // =========================================================================
+    function updateAutoRefreshInterval() {
+      const sel = document.getElementById("autoRefreshSelect");
+      const ms = parseInt(sel.value, 10) || 0;
+      state.autoRefreshMs = ms;
+      localStorage.setItem("master_personel_auto_ms", String(ms));
+      startAutoRefreshTimer();
+    }
+
+    function startAutoRefreshTimer() {
+      if (state.autoTimerId) {
+        clearInterval(state.autoTimerId);
+        state.autoTimerId = null;
+      }
+
+      const pulse = document.getElementById("autoPulse");
+      if (state.autoRefreshMs <= 0) {
+        pulse.className = "w-2 h-2 rounded-full bg-slate-500";
+        return;
+      }
+
+      pulse.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
+      state.autoTimerId = setInterval(() => {
+        // Hanya tarik data jika tab sedang aktif/terlihat agar hemat baterai & kuota
+        if (document.visibilityState === "visible") {
+          loadData(false, true);
+        }
+      }, state.autoRefreshMs);
+    }
+
+    // Otomatis refresh saat pengguna kembali membuka tab/aplikasi di HP atau PC
+    document.addEventListener("visibilitychange", () => {
+      if (document.visibilityState === "visible" && state.autoRefreshMs > 0) {
+        loadData(false, true);
+      }
+    });
+
     // Muat data otomatis saat halaman siap
     window.addEventListener("DOMContentLoaded", () => {
-      loadData(false);
+      const savedMs = localStorage.getItem("master_personel_auto_ms");
+      if (savedMs !== null) {
+        state.autoRefreshMs = parseInt(savedMs, 10);
+        const sel = document.getElementById("autoRefreshSelect");
+        if (sel) sel.value = String(state.autoRefreshMs);
+      }
+      loadData(false, false);
+      startAutoRefreshTimer();
     });
   </script>
 </body>
