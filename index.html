@@ -3,34 +3,34 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
-  <meta name="theme-color" content="#090e13" />
+  <meta name="theme-color" content="#060a0f" />
   <meta name="apple-mobile-web-app-capable" content="yes" />
   <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
-  <meta name="apple-mobile-web-app-title" content="MASTER PERSONEL" />
-  <title>DATA MASTER PERSONEL — LIVE ONLINE</title>
+  <meta name="apple-mobile-web-app-title" content="KORPASGAT" />
+  <title>KORPASGAT — DATA MASTER PERSONEL LIVE</title>
 
   <!-- Tailwind CSS -->
   <script src="https://cdn.tailwindcss.com"></script>
 
-  <!-- Preconnect ke Google Apps Script agar koneksi awal jauh lebih cepat -->
+  <!-- Preconnect ke Google Apps Script -->
   <link rel="preconnect" href="https://script.google.com" crossorigin>
   <link rel="preconnect" href="https://script.googleusercontent.com" crossorigin>
 
   <!-- Font Inter & JetBrains Mono -->
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800;900&family=JetBrains+Mono:wght@500;700&display=swap" rel="stylesheet">
 
-  <!-- Dynamic Manifest untuk Instalasi HP / PC tanpa Offline Cache -->
+  <!-- Dynamic Manifest untuk Instalasi HP / PC -->
   <link id="dynamic-manifest" rel="manifest" />
   <link id="apple-icon" rel="apple-touch-icon" />
 
   <style>
     :root {
-      --bg-base: #070b0f;
-      --bg-card: rgba(14, 22, 31, 0.88);
-      --border-subtle: rgba(56, 189, 248, 0.2);
-      --border-strong: rgba(56, 189, 248, 0.48);
+      --bg-base: #060a0f;
+      --neon-cyan: rgba(56, 189, 248, 0.35);
+      --neon-cyan-soft: rgba(56, 189, 248, 0.14);
+      --neon-red-soft: rgba(239, 68, 68, 0.16);
     }
 
     * {
@@ -49,96 +49,192 @@
       overflow-x: hidden;
     }
 
-    /* Layer Latar Honeycomb terpisah dengan GPU acceleration agar scroll super ringan 60fps */
+    /* Layer Latar Honeycomb + Ambient Neon Lembut */
     body::before {
       content: "";
       position: fixed;
       inset: 0;
-      z-index: -1;
+      z-index: -2;
       pointer-events: none;
       transform: translateZ(0);
       background-color: var(--bg-base);
       background-image:
-        radial-gradient(circle at 50% -10%, rgba(56, 189, 248, 0.14), transparent 55%),
-        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%2338bdf8' stroke-opacity='0.08' stroke-width='1.2'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%2338bdf8' stroke-opacity='0.04' stroke-width='1'/%3E%3C/svg%3E");
+        radial-gradient(circle at 50% -8%, rgba(56, 189, 248, 0.12), transparent 52%),
+        radial-gradient(circle at 85% 95%, rgba(239, 68, 68, 0.08), transparent 45%),
+        url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='56' height='100' viewBox='0 0 56 100'%3E%3Cpath d='M28 66L0 50L0 16L28 0L56 16L56 50L28 66L28 100' fill='none' stroke='%2338bdf8' stroke-opacity='0.065' stroke-width='1.1'/%3E%3Cpath d='M28 0L28 34L0 50L0 84L28 100L56 84L56 50L28 34' fill='none' stroke='%2338bdf8' stroke-opacity='0.035' stroke-width='1'/%3E%3C/svg%3E");
     }
 
-    /* Scrollbar halus */
+    /* Layer Background Gambar Emblem KORPASGAT di Tengah Layar (Tidak Silau) */
+    #appBgWatermark {
+      position: fixed;
+      inset: 0;
+      z-index: -1;
+      pointer-events: none;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+    }
+    #appBgWatermark img {
+      width: min(72vw, 460px);
+      height: auto;
+      opacity: 0.12;
+      filter: drop-shadow(0 0 32px rgba(239, 68, 68, 0.25));
+      user-select: none;
+    }
+
+    /* Scrollbar Halus */
     ::-webkit-scrollbar {
-      width: 6px;
-      height: 6px;
+      width: 7px;
+      height: 7px;
     }
     ::-webkit-scrollbar-track {
-      background: rgba(15, 23, 42, 0.6);
+      background: rgba(10, 16, 24, 0.85);
     }
     ::-webkit-scrollbar-thumb {
-      background: rgba(56, 189, 248, 0.35);
+      background: rgba(56, 189, 248, 0.32);
       border-radius: 999px;
     }
     ::-webkit-scrollbar-thumb:hover {
-      background: rgba(56, 189, 248, 0.6);
+      background: rgba(56, 189, 248, 0.55);
     }
 
-    .glass-panel {
-      background: #0d151e;
-      border: 1px solid var(--border-subtle);
+    /* Panel & Kolom Efek 3D + Neon Lembut (Anti-Silau) */
+    .panel-3d {
+      background: linear-gradient(165deg, rgba(16, 26, 38, 0.88) 0%, rgba(10, 17, 26, 0.92) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-top-color: rgba(125, 211, 252, 0.34);
+      box-shadow:
+        0 10px 24px -6px rgba(0, 0, 0, 0.72),
+        0 2px 6px rgba(0, 0, 0, 0.5),
+        inset 0 1px 0 rgba(255, 255, 255, 0.06),
+        0 0 18px rgba(56, 189, 248, 0.06);
     }
 
-    .stat-card {
-      transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
+    .stat-card-3d {
+      background: linear-gradient(160deg, rgba(18, 29, 43, 0.90) 0%, rgba(10, 17, 26, 0.94) 100%);
+      border: 1px solid rgba(56, 189, 248, 0.22);
+      border-top: 1px solid rgba(125, 211, 252, 0.38);
+      border-bottom: 3px solid rgba(8, 14, 22, 0.95);
+      box-shadow:
+        0 8px 18px -4px rgba(0, 0, 0, 0.68),
+        inset 0 1px 0 rgba(255, 255, 255, 0.07),
+        0 0 14px rgba(56, 189, 248, 0.06);
+      transition: transform 0.18s ease, box-shadow 0.18s ease, border-color 0.18s ease;
     }
-    .stat-card:hover {
+
+    .stat-card-3d:hover {
       transform: translateY(-2px);
-      border-color: var(--border-strong);
+      border-color: rgba(56, 189, 248, 0.45);
+      box-shadow:
+        0 12px 22px -4px rgba(0, 0, 0, 0.78),
+        inset 0 1px 0 rgba(255, 255, 255, 0.1),
+        0 0 18px rgba(56, 189, 248, 0.14);
     }
-    .stat-card.active-card {
-      border-color: #38bdf8;
-      background: rgba(14, 34, 52, 0.94);
-      box-shadow: 0 0 24px rgba(56, 189, 248, 0.16);
+
+    .stat-card-3d:active {
+      transform: translateY(1px);
+      border-bottom-width: 1px;
     }
-    .stat-card.gold-card.active-card {
-      border-color: #f59e0b;
-      background: rgba(45, 30, 12, 0.92);
-      box-shadow: 0 0 24px rgba(245, 158, 11, 0.18);
+
+    .stat-card-3d.active-card {
+      border-color: rgba(56, 189, 248, 0.65);
+      border-bottom: 3px solid rgba(2, 132, 199, 0.85);
+      background: linear-gradient(160deg, rgba(17, 41, 64, 0.92) 0%, rgba(10, 23, 38, 0.96) 100%);
+      box-shadow:
+        0 10px 24px -4px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(125, 211, 252, 0.22),
+        0 0 20px rgba(56, 189, 248, 0.18);
+    }
+
+    .stat-card-3d.gold-card.active-card {
+      border-color: rgba(251, 191, 36, 0.65);
+      border-bottom: 3px solid rgba(217, 119, 6, 0.85);
+      background: linear-gradient(160deg, rgba(48, 33, 14, 0.92) 0%, rgba(24, 17, 9, 0.96) 100%);
+      box-shadow:
+        0 10px 24px -4px rgba(0, 0, 0, 0.75),
+        inset 0 1px 0 rgba(253, 224, 71, 0.2),
+        0 0 20px rgba(245, 158, 11, 0.18);
+    }
+
+    /* Header Kolom Tabel Efek 3D */
+    .th-3d {
+      background: linear-gradient(180deg, rgba(20, 34, 50, 0.95) 0%, rgba(11, 19, 29, 0.96) 100%);
+      border-right: 1px solid rgba(56, 189, 248, 0.12);
+      box-shadow: inset 0 1px 0 rgba(125, 211, 252, 0.16), inset 0 -1px 0 rgba(0, 0, 0, 0.6);
+    }
+
+    /* Sel Kolom Tabel Efek 3D Halus */
+    .td-3d {
+      border-right: 1px solid rgba(56, 189, 248, 0.07);
+      box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.02);
+    }
+
+    /* Tombol 3D Neon Lembut */
+    .btn-3d {
+      box-shadow:
+        0 4px 10px rgba(0, 0, 0, 0.55),
+        inset 0 1px 0 rgba(255, 255, 255, 0.14);
+      transition: transform 0.12s ease, box-shadow 0.12s ease, background-color 0.15s ease;
+    }
+    .btn-3d:hover {
+      box-shadow:
+        0 6px 14px rgba(0, 0, 0, 0.65),
+        inset 0 1px 0 rgba(255, 255, 255, 0.2),
+        0 0 12px rgba(56, 189, 248, 0.18);
+    }
+    .btn-3d:active {
+      transform: translateY(1px);
+      box-shadow: 0 2px 5px rgba(0, 0, 0, 0.6);
+    }
+
+    .neon-title-soft {
+      text-shadow: 0 0 14px rgba(56, 189, 248, 0.38), 0 2px 4px rgba(0, 0, 0, 0.8);
     }
   </style>
 </head>
 <body class="antialiased selection:bg-sky-500/30 selection:text-sky-200">
 
+  <!-- WATERMARK BACKGROUND EMBLEM KORPASGAT (EMBEDDED SELF-CONTAINED) -->
+  <div id="appBgWatermark" aria-hidden="true">
+    <img id="bgEmblemImg" alt="" />
+  </div>
+
   <!-- HEADER STICKY -->
-  <header class="sticky top-0 z-40 bg-[#070b0f]/95 border-b border-sky-500/20">
-    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
-      <!-- Brand / Judul -->
+  <header class="sticky top-0 z-40 bg-[#060a0f]/95 backdrop-blur-md border-b border-sky-500/25 shadow-[0_6px_20px_rgba(0,0,0,0.65)]">
+    <div class="max-w-7xl mx-auto px-4 py-2.5 flex flex-wrap items-center justify-between gap-3">
+      <!-- Brand / Logo Emblem KORPASGAT + Judul -->
       <div class="flex items-center gap-3">
-        <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-slate-900 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/10">
-          <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-            <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
-            <circle cx="12" cy="12" r="3"></circle>
-          </svg>
+        <div class="w-11 h-11 rounded-xl bg-gradient-to-b from-slate-800/90 to-slate-950 border border-sky-400/35 p-1 flex items-center justify-center shadow-[0_4px_12px_rgba(0,0,0,0.7),0_0_14px_rgba(239,68,68,0.22)]">
+          <img
+            id="headerLogoImg"
+            alt="Logo KORPASGAT"
+            class="w-full h-full object-contain drop-shadow-[0_2px_4px_rgba(0,0,0,0.85)]"
+          />
         </div>
         <div>
           <div class="flex items-center gap-2">
-            <h1 class="text-sm sm:text-base font-extrabold tracking-wide text-white">DATA MASTER PERSONEL</h1>
+            <h1 class="text-base sm:text-lg font-black tracking-wider text-white neon-title-soft">KORPASGAT</h1>
             <span class="px-2 py-0.5 text-[10px] font-bold uppercase tracking-wider rounded-full bg-emerald-500/15 text-emerald-300 border border-emerald-500/30">
-              Read-Only
+              Live Online
             </span>
           </div>
           <div class="flex items-center gap-2 text-xs text-slate-400 mt-0.5">
-            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_8px_#34d399]"></span>
-            <span id="syncStatusText">Murni Online • Sinkronisasi Live</span>
+            <span id="statusDot" class="w-2 h-2 rounded-full bg-emerald-400 shadow-[0_0_6px_#34d399]"></span>
+            <span id="syncStatusText">Data Master Personel • Read-Only</span>
           </div>
         </div>
       </div>
 
       <!-- Tombol Aksi -->
       <div class="flex items-center gap-2">
-        <button id="btnInstall" onclick="triggerInstall()" class="hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-lg shadow-emerald-950/50">
+        <button id="btnInstall" onclick="triggerInstall()" class="btn-3d hidden items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/40">
           <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"/></svg>
           <span>Install App</span>
         </button>
 
         <!-- Pengaturan Auto Refresh Live -->
-        <div class="inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl bg-slate-900/95 border border-emerald-500/30 text-xs">
+        <div class="panel-3d inline-flex items-center gap-1.5 px-2.5 py-1.5 rounded-xl text-xs">
           <span id="autoPulse" class="w-2 h-2 rounded-full bg-emerald-400 animate-pulse"></span>
           <label for="autoRefreshSelect" class="text-[11px] font-bold text-emerald-300 hidden sm:inline">Auto:</label>
           <select id="autoRefreshSelect" onchange="updateAutoRefreshInterval()" class="bg-transparent text-white font-bold text-xs focus:outline-none cursor-pointer">
@@ -149,12 +245,12 @@
           </select>
         </div>
 
-        <button onclick="loadData(true)" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white border border-sky-400/40 transition shadow-lg shadow-sky-950/50">
+        <button onclick="loadData(true)" class="btn-3d inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-bold bg-sky-600/90 hover:bg-sky-500 text-white border border-sky-400/40">
           <svg id="refreshIcon" class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"/></svg>
           <span>Refresh Live</span>
         </button>
 
-        <button onclick="toggleConfigModal()" class="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-sky-500/25 transition" title="Pengaturan Koneksi Google Sheet">
+        <button onclick="toggleConfigModal()" class="btn-3d inline-flex items-center gap-1.5 px-3 py-2 rounded-xl text-xs font-semibold bg-slate-800/90 hover:bg-slate-700 text-slate-200 border border-sky-500/25" title="Pengaturan Koneksi Google Sheet">
           <svg class="w-4 h-4 text-sky-400" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1"/></svg>
           <span class="hidden sm:inline">Sumber Data</span>
         </button>
@@ -166,12 +262,12 @@
   <main class="max-w-7xl mx-auto px-4 py-5 space-y-4">
 
     <!-- Banner Info Mode Sumber Data -->
-    <div id="sourceBanner" class="glass-panel rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
+    <div id="sourceBanner" class="panel-3d rounded-xl px-4 py-2.5 flex flex-wrap items-center justify-between gap-2 text-xs">
       <div class="flex items-center gap-2 text-slate-300">
         <span class="px-2 py-0.5 rounded-md bg-sky-500/15 text-sky-300 font-semibold border border-sky-500/30" id="sourceBadge">
-          Memeriksa Koneksi...
+          Memuat Data Live...
         </span>
-        <span id="sourceDetail" class="text-slate-400">Menghubungkan ke Google Sheet master des 2026...</span>
+        <span id="sourceDetail" class="text-slate-400">Menghubungkan ke server Google Apps Script...</span>
       </div>
       <div class="text-slate-400 font-mono-code text-[11px]" id="dateReferenceBadge">
         Hari Ini: - | Besok: -
@@ -179,10 +275,10 @@
     </div>
 
     <!-- BANNER INFO ULTAH 3 HARI BERTURUT-TURUT (H-3 s.d. HARI H) -->
-    <div id="threeDayBanner" class="hidden glass-panel rounded-2xl p-3.5 border-amber-500/40 bg-gradient-to-r from-amber-500/10 via-slate-900/90 to-emerald-500/10">
-      <div class="flex flex-wrap items-center justify-between gap-2 mb-2">
+    <div id="threeDayBanner" class="hidden panel-3d rounded-2xl p-3.5 border-amber-500/35">
+      <div class="flex flex-wrap items-center justify-between gap-2 mb-2.5">
         <div class="flex items-center gap-2">
-          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/20 text-amber-300 border border-amber-400/40">
+          <span class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-amber-500/15 text-amber-300 border border-amber-400/35">
             🔔 RADAR ULTAH 3 HARI BERTURUT-TURUT
           </span>
           <span class="text-xs text-slate-300 font-medium">Pantauan H-3, H-2, H-1 menjelang Hari H</span>
@@ -191,15 +287,15 @@
           Lihat Semua di Tabel →
         </button>
       </div>
-      <div id="threeDayTimeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2 text-xs">
+      <div id="threeDayTimeline" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-2.5 text-xs">
         <!-- Diisi otomatis oleh JavaScript -->
       </div>
     </div>
 
-    <!-- KARTU STATISTIK & FILTER CEPAT -->
+    <!-- KARTU STATISTIK 3D & FILTER CEPAT -->
     <div class="grid grid-cols-2 lg:grid-cols-5 gap-3">
       <!-- Kartu 1: Radar 3 Hari Berturut-turut -->
-      <button onclick="setFilterStatus('RADAR_3_HARI')" id="card-RADAR_3_HARI" class="stat-card gold-card active-card glass-panel rounded-2xl p-4 text-left relative overflow-hidden">
+      <button onclick="setFilterStatus('RADAR_3_HARI')" id="card-RADAR_3_HARI" class="stat-card-3d gold-card active-card rounded-2xl p-4 text-left relative overflow-hidden">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-amber-300/90">Radar 3 Hari</span>
           <span class="text-base">⏳</span>
@@ -209,7 +305,7 @@
       </button>
 
       <!-- Kartu 2: Besok Ultah (H-1) -->
-      <button onclick="setFilterStatus('BESOK_ULTAH')" id="card-BESOK_ULTAH" class="stat-card gold-card glass-panel rounded-2xl p-4 text-left relative overflow-hidden">
+      <button onclick="setFilterStatus('BESOK_ULTAH')" id="card-BESOK_ULTAH" class="stat-card-3d gold-card rounded-2xl p-4 text-left relative overflow-hidden">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-orange-300/90">Besok Ultah (H-1)</span>
           <span class="text-base">🎂</span>
@@ -219,7 +315,7 @@
       </button>
 
       <!-- Kartu 3: Ultah Hari Ini -->
-      <button onclick="setFilterStatus('HARI_INI_ULTAH')" id="card-HARI_INI_ULTAH" class="stat-card glass-panel rounded-2xl p-4 text-left">
+      <button onclick="setFilterStatus('HARI_INI_ULTAH')" id="card-HARI_INI_ULTAH" class="stat-card-3d rounded-2xl p-4 text-left">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-emerald-300/90">Hari Ini Ultah</span>
           <span class="text-base">🎉</span>
@@ -229,7 +325,7 @@
       </button>
 
       <!-- Kartu 4: Personel Aktif -->
-      <button onclick="setFilterStatus('AKTIF')" id="card-AKTIF" class="stat-card glass-panel rounded-2xl p-4 text-left">
+      <button onclick="setFilterStatus('AKTIF')" id="card-AKTIF" class="stat-card-3d rounded-2xl p-4 text-left">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-sky-300/90">Personel Aktif</span>
           <span class="text-base">🛡️</span>
@@ -239,7 +335,7 @@
       </button>
 
       <!-- Kartu 5: Semua Data -->
-      <button onclick="setFilterStatus('SEMUA')" id="card-SEMUA" class="stat-card glass-panel rounded-2xl p-4 text-left col-span-2 lg:col-span-1">
+      <button onclick="setFilterStatus('SEMUA')" id="card-SEMUA" class="stat-card-3d rounded-2xl p-4 text-left col-span-2 lg:col-span-1">
         <div class="flex items-center justify-between">
           <span class="text-[11px] font-bold uppercase tracking-wider text-slate-300">Semua Data</span>
           <span class="text-base">📋</span>
@@ -250,7 +346,7 @@
     </div>
 
     <!-- BAR PENCARIAN & FILTER -->
-    <div class="glass-panel rounded-2xl p-3 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
+    <div class="panel-3d rounded-2xl p-3 flex flex-col sm:flex-row gap-2.5 items-stretch sm:items-center">
       <div class="relative flex-1">
         <svg class="w-4 h-4 text-slate-400 absolute left-3.5 top-1/2 -translate-y-1/2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"/></svg>
         <input
@@ -258,34 +354,53 @@
           id="searchInput"
           placeholder="Cari Nama, Pangkat, NRP, Jabatan Baru, Tempat/Tgl Lahir, TMT MIL/PA, TMT Pisah, atau Catatan..."
           oninput="handleSearchInput()"
-          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-sky-500/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
+          class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/90 border border-sky-500/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400/70 transition shadow-inner"
         />
       </div>
 
-      <button onclick="resetFilters()" class="px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/50 transition">
+      <button onclick="resetFilters()" class="btn-3d px-4 py-2.5 rounded-xl text-xs font-bold bg-slate-800 hover:bg-slate-700 text-slate-200 border border-slate-600/50">
         Reset Filter
       </button>
     </div>
 
-    <!-- TABEL DATA PERSONEL -->
-    <div class="glass-panel rounded-2xl overflow-hidden shadow-xl shadow-black/40">
-      <div class="overflow-x-auto">
+    <!-- BAR TOMBOL GESER KANAN-KIRI TABEL (DI ATAS) -->
+    <div class="panel-3d rounded-xl px-3 py-2 flex items-center justify-between gap-2 text-xs">
+      <div class="flex items-center gap-2 text-slate-400">
+        <span class="text-sky-400 font-bold">⇄</span>
+        <span class="hidden sm:inline">Geser Kolom Tabel:</span>
+        <span class="sm:hidden">Geser Kolom:</span>
+      </div>
+      <div class="flex items-center gap-2">
+        <button onclick="scrollTableHorizontal(-320)" class="btn-3d inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold border border-sky-500/30">
+          <span>◀</span>
+          <span>Geser Kiri</span>
+        </button>
+        <button onclick="scrollTableHorizontal(320)" class="btn-3d inline-flex items-center gap-1 px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold border border-sky-500/30">
+          <span>Geser Kanan</span>
+          <span>▶</span>
+        </button>
+      </div>
+    </div>
+
+    <!-- TABEL DATA PERSONEL (KOLOM 3D NEON LEMBUT) -->
+    <div class="panel-3d rounded-2xl overflow-hidden">
+      <div id="tableScrollContainer" class="overflow-x-auto scroll-smooth">
         <table class="w-full text-left border-collapse">
           <thead>
-            <tr class="bg-slate-950/90 border-b border-sky-500/30 text-[11px] font-bold uppercase tracking-wider text-sky-300">
-              <th class="py-3.5 px-3 w-12">No</th>
-              <th class="py-3.5 px-3">H-1 / Countdown</th>
-              <th class="py-3.5 px-3">Hari Ini Ultah</th>
-              <th class="py-3.5 px-3">Nama Personel</th>
-              <th class="py-3.5 px-3">Pangkat</th>
-              <th class="py-3.5 px-3">NRP</th>
-              <th class="py-3.5 px-3">Jabatan Baru</th>
-              <th class="py-3.5 px-3">Tempat, Tanggal Lahir</th>
-              <th class="py-3.5 px-3">Usia Sekarang</th>
-              <th class="py-3.5 px-3">TMT MIL/PA</th>
-              <th class="py-3.5 px-3">TMT Pisah</th>
-              <th class="py-3.5 px-3 min-w-[160px]">Catatan</th>
-              <th class="py-3.5 px-3 text-center">WA</th>
+            <tr class="border-b border-sky-500/30 text-[11px] font-bold uppercase tracking-wider text-sky-300">
+              <th class="th-3d py-3.5 px-3 w-12">No</th>
+              <th class="th-3d py-3.5 px-3">H-1 / Countdown</th>
+              <th class="th-3d py-3.5 px-3">Hari Ini Ultah</th>
+              <th class="th-3d py-3.5 px-3">Nama Personel</th>
+              <th class="th-3d py-3.5 px-3">Pangkat</th>
+              <th class="th-3d py-3.5 px-3">NRP</th>
+              <th class="th-3d py-3.5 px-3">Jabatan Baru</th>
+              <th class="th-3d py-3.5 px-3">Tempat, Tanggal Lahir</th>
+              <th class="th-3d py-3.5 px-3">Usia Sekarang</th>
+              <th class="th-3d py-3.5 px-3">TMT MIL/PA</th>
+              <th class="th-3d py-3.5 px-3">TMT Pisah</th>
+              <th class="th-3d py-3.5 px-3 min-w-[160px]">Catatan</th>
+              <th class="th-3d py-3.5 px-3 text-center">WA</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
@@ -299,37 +414,49 @@
       </div>
     </div>
 
-    <!-- PAGINASI HALAMAN -->
-    <div class="flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400 pt-1">
+    <!-- BAR TOMBOL GESER KANAN-KIRI & PAGINASI HALAMAN (DI BAWAH) -->
+    <div class="panel-3d rounded-xl px-3.5 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs text-slate-400">
       <div id="paginationInfo">Menampilkan 0 data</div>
-      <div class="flex items-center gap-2">
-        <button id="btnPrev" onclick="changePage(-1)" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25 transition">
+
+      <div class="flex flex-wrap items-center gap-2">
+        <!-- Tombol Geser Kolom Kanan-Kiri Bawah -->
+        <div class="inline-flex items-center gap-1.5 pr-2 border-r border-slate-800">
+          <button onclick="scrollTableHorizontal(-320)" class="btn-3d px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold border border-sky-500/30" title="Geser Kolom ke Kiri">
+            ◀ Kiri
+          </button>
+          <button onclick="scrollTableHorizontal(320)" class="btn-3d px-2.5 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 text-sky-300 font-bold border border-sky-500/30" title="Geser Kolom ke Kanan">
+            Kanan ▶
+          </button>
+        </div>
+
+        <!-- Tombol Halaman Sebelumnya / Berikutnya -->
+        <button id="btnPrev" onclick="changePage(-1)" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25">
           ◀ Sebelumnya
         </button>
-        <span id="pageIndicator" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono-code font-bold text-sky-300">
+        <span id="pageIndicator" class="px-3 py-1.5 rounded-lg bg-slate-950 border border-slate-800 font-mono-code font-bold text-sky-300 shadow-inner">
           1 / 1
         </span>
-        <button id="btnNext" onclick="changePage(1)" class="px-3.5 py-2 rounded-xl bg-slate-900/90 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25 transition">
+        <button id="btnNext" onclick="changePage(1)" class="btn-3d px-3 py-1.5 rounded-lg bg-slate-900 hover:bg-slate-800 disabled:opacity-40 disabled:pointer-events-none text-slate-200 font-semibold border border-sky-500/25">
           Berikutnya ▶
         </button>
       </div>
     </div>
 
     <!-- FOOTER COPYRIGHT -->
-    <footer class="text-center text-xs font-semibold text-slate-400 pt-4 pb-6">
+    <footer class="text-center text-xs font-semibold text-slate-400 pt-3 pb-6">
       2026 Slog Korpasgat
     </footer>
   </main>
 
   <!-- MODAL DETAIL PERSONEL -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDetailModal()">
-    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden max-h-[90vh]">
-      <div class="px-5 py-4 bg-slate-950/90 border-b border-sky-500/25 flex items-center justify-between gap-3">
+    <div class="panel-3d rounded-2xl w-full max-w-xl flex flex-col overflow-hidden max-h-[90vh]">
+      <div class="px-5 py-4 bg-slate-950/95 border-b border-sky-500/25 flex items-center justify-between gap-3">
         <div>
           <h2 id="modalPersonName" class="text-base sm:text-lg font-extrabold text-white">Detail Personel</h2>
           <p id="modalPersonSub" class="text-xs text-sky-400 font-mono-code mt-0.5">NRP: -</p>
         </div>
-        <button onclick="closeDetailModal()" class="px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-600/50">
+        <button onclick="closeDetailModal()" class="btn-3d px-3 py-1.5 rounded-xl bg-slate-800 hover:bg-slate-700 text-xs font-bold text-slate-200 border border-slate-600/50">
           ✕ Tutup
         </button>
       </div>
@@ -341,7 +468,7 @@
 
   <!-- MODAL PENGATURAN KONEKSI GOOGLE SHEET -->
   <div id="configModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) toggleConfigModal()">
-    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl p-5 shadow-2xl space-y-4">
+    <div class="panel-3d rounded-2xl w-full max-w-xl p-5 space-y-4">
       <div class="flex items-center justify-between border-b border-slate-800 pb-3">
         <h3 class="text-base font-bold text-white">🔗 Pengaturan Koneksi Google Sheet Live</h3>
         <button onclick="toggleConfigModal()" class="text-slate-400 hover:text-white text-sm font-bold">✕</button>
@@ -366,10 +493,10 @@
       </div>
 
       <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800">
-        <button onclick="clearScriptUrl()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
+        <button onclick="clearScriptUrl()" class="btn-3d px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
           Reset ke URL Utama
         </button>
-        <button onclick="saveScriptUrl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
+        <button onclick="saveScriptUrl()" class="btn-3d px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
           Simpan & Sinkronkan Live
         </button>
       </div>
@@ -378,11 +505,81 @@
 
   <script>
     // =========================================================================
+    // EMBLEM KORPASGAT (TERTANAM LANGSUNG AGAR SELALU TERBACA)
+    // =========================================================================
+    const EMBLEM_SVG = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 500 520">
+      <defs>
+        <path id="korpasgatTextArc" d="M 78 114 Q 250 40 422 114" />
+      </defs>
+      <!-- Perisai Segitiga Merah & Lis Hitam Tegas -->
+      <path d="M 46 76 Q 250 -4 454 76 L 250 492 Z" fill="#f50000" stroke="#080808" stroke-width="11" stroke-linejoin="round"/>
+      <!-- Garis Lengkung Pemisah Pita Atas -->
+      <path d="M 74 128 Q 250 56 426 128" fill="none" stroke="#080808" stroke-width="8" stroke-linecap="round"/>
+      <!-- Tulisan KORPASGAT Melengkung Putih -->
+      <text fill="#ffffff" font-family="Arial Black, Impact, sans-serif" font-size="43" font-weight="900" letter-spacing="3">
+        <textPath href="#korpasgatTextArc" startOffset="50%" text-anchor="middle">KORPASGAT</textPath>
+      </text>
+      <!-- Petir Menyilang -->
+      <polygon points="154,182 276,262 246,274 342,350 236,288 264,276" fill="#f7f9e8" stroke="#080808" stroke-width="3.2" stroke-linejoin="round"/>
+      <!-- Trisula Tegak di Tengah -->
+      <g fill="#f7f9e8" stroke="#080808" stroke-width="3.2" stroke-linejoin="round">
+        <!-- Mata Trisula Tengah -->
+        <path d="M 250 112 L 260 144 L 254 148 L 254 198 L 246 198 L 246 148 L 240 144 Z"/>
+        <!-- Lengan Trisula Kiri & Kanan -->
+        <path d="M 250 202 C 218 202 216 172 222 132 C 228 156 232 184 250 186 C 268 184 272 156 278 132 C 284 172 282 202 250 202 Z"/>
+        <!-- Batang Utama -->
+        <rect x="245.5" y="198" width="9" height="196"/>
+        <!-- Ekor Bawah Trisula -->
+        <path d="M 250 388 L 266 402 L 256 408 L 261 446 L 250 472 L 239 446 L 244 408 L 234 402 Z"/>
+      </g>
+      <!-- Belati Komando Menyilang -->
+      <g transform="translate(250, 272) rotate(-42)" fill="#f7f9e8" stroke="#080808" stroke-width="3.2" stroke-linejoin="round">
+        <!-- Bilah Belati -->
+        <path d="M -8 -20 L 0 -114 L 8 -20 Z"/>
+        <line x1="0" y1="-22" x2="0" y2="-104" stroke="#080808" stroke-width="1.8"/>
+        <!-- Pelindung Tangan (Crossguard) -->
+        <path d="M -22 -20 Q 0 -14 22 -20 Q 20 -12 0 -10 Q -20 -12 -22 -20 Z"/>
+        <!-- Gagang Belati -->
+        <rect x="-6.5" y="-12" width="13" height="46" rx="3"/>
+        <line x1="-6.5" y1="-2" x2="6.5" y2="3" stroke="#080808" stroke-width="2"/>
+        <line x1="-6.5" y1="8" x2="6.5" y2="13" stroke="#080808" stroke-width="2"/>
+        <line x1="-6.5" y1="18" x2="6.5" y2="23" stroke="#080808" stroke-width="2"/>
+        <!-- Ujung Gagang -->
+        <ellipse cx="0" cy="38" rx="9" ry="6"/>
+      </g>
+    </svg>`;
+
+    const EMBLEM_DATA_URL = "data:image/svg+xml;charset=utf-8," + encodeURIComponent(EMBLEM_SVG);
+
+    // Pasang langsung ke Logo Kiri Atas, Watermark Background Tengah, dan Ikon PWA
+    (function applyEmblemAssets() {
+      const headerLogo = document.getElementById("headerLogoImg");
+      const bgWatermark = document.getElementById("bgEmblemImg");
+      const appleIcon = document.getElementById("apple-icon");
+
+      if (headerLogo) headerLogo.src = EMBLEM_DATA_URL;
+      if (bgWatermark) bgWatermark.src = EMBLEM_DATA_URL;
+      if (appleIcon) appleIcon.href = EMBLEM_DATA_URL;
+
+      const manifestObj = {
+        name: "KORPASGAT — Master Personel Online",
+        short_name: "KORPASGAT",
+        start_url: window.location.href.split("?")[0],
+        display: "standalone",
+        background_color: "#060a0f",
+        theme_color: "#060a0f",
+        icons: [{ src: EMBLEM_DATA_URL, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
+      };
+      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
+      document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
+    })();
+
+    // =========================================================================
     // KONFIGURASI GOOGLE SHEET TARGET & URL APPS SCRIPT TERBARU
     // =========================================================================
     const SPREADSHEET_ID = "1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk";
     const SHEET_NAME = "MASTER";
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyszDDUQG-JRgDI1AvhYrPQUXisbNB6DbeY9WJOzvdUNOaPZkY2wnzcE-zCiWb26mE17w/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyfIxGYKKEibPBsOKm-c5OeXxd6hu3P-Zj8PjKKC9_w5D0u6sdlFN3wRORFi9H--khT_A/exec";
 
     let state = {
       scriptUrl: DEFAULT_APPS_SCRIPT_URL,
@@ -399,7 +596,7 @@
     };
     localStorage.setItem("master_personel_exec_url", DEFAULT_APPS_SCRIPT_URL);
 
-    // 1. Pastikan TIDAK ADA Service Worker offline cache yang aktif
+    // Pastikan tidak ada Service Worker offline cache yang aktif
     try {
       if ("serviceWorker" in navigator && window.isSecureContext && window.self === window.top) {
         navigator.serviceWorker.getRegistrations()
@@ -411,29 +608,6 @@
           .catch(() => {});
       }
     } catch (e) {}
-
-    // 2. Bangun Manifest & Ikon Aplikasi Dinamis untuk Install di HP & PC
-    (function initPwaManifest() {
-      const svgIcon = `<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 512 512">
-        <rect width="512" height="512" rx="112" fill="#070b0f"/>
-        <polygon points="256,54 432,155 432,357 256,458 80,357 80,155" fill="#0f172a" stroke="#38bdf8" stroke-width="24"/>
-        <text x="256" y="285" font-family="sans-serif" font-size="132" font-weight="800" fill="#f8fafc" text-anchor="middle">DB</text>
-      </svg>`;
-      const iconUrl = "data:image/svg+xml;base64," + btoa(svgIcon);
-      document.getElementById("apple-icon").href = iconUrl;
-
-      const manifestObj = {
-        name: "Data Master Personel Online",
-        short_name: "Master Data",
-        start_url: window.location.href.split("?")[0],
-        display: "standalone",
-        background_color: "#070b0f",
-        theme_color: "#070b0f",
-        icons: [{ src: iconUrl, sizes: "512x512", type: "image/svg+xml", purpose: "any maskable" }]
-      };
-      const blob = new Blob([JSON.stringify(manifestObj)], { type: "application/manifest+json" });
-      document.getElementById("dynamic-manifest").href = URL.createObjectURL(blob);
-    })();
 
     let deferredPrompt = null;
     window.addEventListener("beforeinstallprompt", (e) => {
@@ -450,6 +624,16 @@
       await deferredPrompt.userChoice;
       deferredPrompt = null;
       document.getElementById("btnInstall").classList.add("hidden");
+    }
+
+    // =========================================================================
+    // KONTROL GESER KANAN-KIRI TABEL
+    // =========================================================================
+    function scrollTableHorizontal(offsetPx) {
+      const container = document.getElementById("tableScrollContainer");
+      if (container) {
+        container.scrollBy({ left: offsetPx, behavior: "smooth" });
+      }
     }
 
     // =========================================================================
@@ -564,7 +748,7 @@
     }
 
     // =========================================================================
-    // MEMUAT DATA LIVE (APPS SCRIPT -> GVIZ GOOGLE SHEET -> SAMPLE DATA NYATA)
+    // MEMUAT DATA LIVE (1x FETCH TUNGGAL APPS SCRIPT -> GVIZ -> SAMPLE DATA)
     // =========================================================================
     async function loadData(isManualRefresh = false, isSilentBackground = false) {
       if (state.isFetching && isSilentBackground) return;
@@ -580,7 +764,7 @@
       try {
         if (state.scriptUrl) {
           try {
-            await fetchFromAppsScript(dateCtx, isSilentBackground);
+            await fetchFromAppsScript(dateCtx, isManualRefresh);
             return;
           } catch (err) {
             console.warn("Apps Script gagal, mencoba jalur langsung Google Sheet:", err);
@@ -603,7 +787,7 @@
       }
     }
 
-    async function fetchFromAppsScript(dateCtx, isSilentBackground = false) {
+    async function fetchFromAppsScript(dateCtx, isManualRefresh = false) {
       const parseRows = (rawRows, idxMap) => (rawRows || []).map(r => {
         const v = r.values || [];
         const getCell = (idx, fallbackObjKeys = []) => {
@@ -645,67 +829,24 @@
         };
       });
 
-      if (isSilentBackground && state.allRecords.length > 0) {
-        const fullUrl = new URL(state.scriptUrl);
-        fullUrl.searchParams.set("status", "SEMUA");
-        fullUrl.searchParams.set("q", "");
-        fullUrl.searchParams.set("satuan", "");
-        fullUrl.searchParams.set("page", "1");
-        fullUrl.searchParams.set("limit", "15000");
-        fullUrl.searchParams.set("_t", Date.now());
+      const url = new URL(state.scriptUrl);
+      if (isManualRefresh) url.searchParams.set("force", "1");
+      url.searchParams.set("status", "SEMUA");
+      url.searchParams.set("page", "1");
+      url.searchParams.set("limit", "15000");
+      url.searchParams.set("_t", Date.now());
 
-        const res = await fetch(fullUrl.toString(), { method: "GET", cache: "no-store" });
-        const fullJson = await res.json();
-        if (fullJson && fullJson.status === "ok" && Array.isArray(fullJson.rows)) {
-          const idxMap = mapColumnIndices(fullJson.headers || []);
-          state.allRecords = parseRows(fullJson.rows, idxMap);
-          const nowJam = new Date().toLocaleTimeString("id-ID", { hour12: false });
-          updateSourceBanner("AUTO-LIVE AKTIF", `Sinkron otomatis (${state.allRecords.length.toLocaleString("id-ID")} baris) • Cek terakhir: ${nowJam} WIB`);
-          applyClientSideFilters();
-        }
-        return;
-      }
+      const res = await fetch(url.toString(), { method: "GET", cache: "no-store" });
+      const json = await res.json();
+      if (!json || json.status !== "ok") throw new Error((json && json.message) || "Error Apps Script");
 
-      // LANGKAH 1 (FAST FIRST PAINT)
-      const fastUrl = new URL(state.scriptUrl);
-      fastUrl.searchParams.set("status", "SEMUA");
-      fastUrl.searchParams.set("q", "");
-      fastUrl.searchParams.set("satuan", "");
-      fastUrl.searchParams.set("page", "1");
-      fastUrl.searchParams.set("limit", "150");
-      fastUrl.searchParams.set("_t", Date.now());
+      state.mode = "APPS_SCRIPT_LIVE";
+      const idxMap = mapColumnIndices(json.headers || []);
+      state.allRecords = parseRows(json.rows, idxMap);
 
-      const fastRes = await fetch(fastUrl.toString(), { method: "GET", cache: "no-store" });
-      const fastJson = await fastRes.json();
-      if (fastJson.status !== "ok") throw new Error(fastJson.message || "Error Apps Script");
-
-      state.mode = "APPS_SCRIPT_FAST";
-      const idxMap = mapColumnIndices(fastJson.headers || []);
-
-      state.allRecords = parseRows(fastJson.rows, idxMap);
-      updateSourceBanner("MEMUAT PENUH...", `Menampilkan batch awal • Menarik sisa seluruh data di latar belakang...`);
+      const nowJam = new Date().toLocaleTimeString("id-ID", { hour12: false });
+      updateSourceBanner("AUTO-LIVE AKTIF", `Terhubung penuh (${state.allRecords.length.toLocaleString("id-ID")} baris) • Cek terakhir: ${nowJam} WIB`);
       applyClientSideFilters();
-
-      // LANGKAH 2 (BACKGROUND SYNC)
-      const fullUrl = new URL(state.scriptUrl);
-      fullUrl.searchParams.set("status", "SEMUA");
-      fullUrl.searchParams.set("q", "");
-      fullUrl.searchParams.set("satuan", "");
-      fullUrl.searchParams.set("page", "1");
-      fullUrl.searchParams.set("limit", "15000");
-      fullUrl.searchParams.set("_t", Date.now());
-
-      fetch(fullUrl.toString(), { method: "GET", cache: "no-store" })
-        .then(r => r.json())
-        .then(fullJson => {
-          if (fullJson && fullJson.status === "ok" && Array.isArray(fullJson.rows)) {
-            state.allRecords = parseRows(fullJson.rows, idxMap);
-            const nowJam = new Date().toLocaleTimeString("id-ID", { hour12: false });
-            updateSourceBanner("AUTO-LIVE AKTIF", `Terhubung penuh (${state.allRecords.length.toLocaleString("id-ID")} baris) • Cek terakhir: ${nowJam} WIB`);
-            applyClientSideFilters();
-          }
-        })
-        .catch(() => {});
     }
 
     async function fetchFromGvizLive(dateCtx) {
@@ -779,12 +920,10 @@
       const tglH3 = `${pad(d3.getDate())}-${pad(d3.getMonth() + 1)}-1996`;
 
       const sampleRaw = [
-        { nama: "ANDI WIJAYA, S.T.", pkt: "KAPTEN CZI", nrp: "11110023190888", jabatan: "PASI KONSTRUKSI", tmpt: "SURABAYA", tgl: tglHariIni, tmtMil: "01-07-2011", tmtPisah: "", ket: "AKTIF", catatan: "AKTIF", wa: "6281234567890" },
-        { nama: "BUDI SANTOSO, S.H.", pkt: "MAYOR INF", nrp: "11080014250585", jabatan: "DANRAMIL 0901/CIMAHI TENGAH", tmpt: "BANDUNG", tgl: tglH1, tmtMil: "01-07-2008", tmtPisah: "", ket: "AKTIF", catatan: "SESKO", wa: "6281298765432" },
-        { nama: "AGUS HERMAWAN", pkt: "SERKA", nrp: "21130048120992", jabatan: "BAMIN LOGISTIK KOMPI A", tmpt: "GARUT", tgl: tglH2, tmtMil: "15-03-2013", tmtPisah: "", ket: "AKTIF", catatan: "-", wa: "" },
-        { nama: "DEDI KURNIAWAN", pkt: "KOPTU", nrp: "31160198231196", jabatan: "TAMUDI POKPIM", tmpt: "SUBANG", tgl: tglH3, tmtMil: "20-04-2016", tmtPisah: "", ket: "AKTIF", catatan: "SIAGA", wa: "" },
-        { nama: "Chairul Akbar, S.H", pkt: "Marsda", nrp: "504313", jabatan: "Pati Mabes TNI AU", tmpt: "Padang", tgl: "04-04-1955", tmtMil: "01-12-1978", tmtPisah: "30-05-2013", ket: "Pensiun", catatan: "PENSIUN", wa: "" },
-        { nama: "M.B. Manurung", pkt: "Marsda", nrp: "504816", jabatan: "Staf Khusus Kasau", tmpt: "Porsea", tgl: "13-11-1957", tmtMil: "01-03-1981", tmtPisah: "10-08-2015", ket: "MD (10-8-2015)", catatan: "MD (10-8-2015)", wa: "" }
+        { nama: "ANDI WIJAYA, S.T.", pkt: "KAPTEN PAS", nrp: "11110023190888", jabatan: "PASI LOGISTIK", tmpt: "SURABAYA", tgl: tglHariIni, tmtMil: "01-07-2011", tmtPisah: "", ket: "AKTIF", catatan: "AKTIF", wa: "6281234567890" },
+        { nama: "BUDI SANTOSO, S.H.", pkt: "MAYOR PAS", nrp: "11080014250585", jabatan: "KASI MAT", tmpt: "BANDUNG", tgl: tglH1, tmtMil: "01-07-2008", tmtPisah: "", ket: "AKTIF", catatan: "SESKO", wa: "6281298765432" },
+        { nama: "AGUS HERMAWAN", pkt: "SERKA", nrp: "21130048120992", jabatan: "BAMIN LOGISTIK", tmpt: "GARUT", tgl: tglH2, tmtMil: "15-03-2013", tmtPisah: "", ket: "AKTIF", catatan: "-", wa: "" },
+        { nama: "DEDI KURNIAWAN", pkt: "KOPTU", nrp: "31160198231196", jabatan: "TAMUDI POKPIM", tmpt: "SUBANG", tgl: tglH3, tmtMil: "20-04-2016", tmtPisah: "", ket: "AKTIF", catatan: "SIAGA", wa: "" }
       ];
 
       state.allRecords = sampleRaw.map(row => ({
@@ -813,14 +952,14 @@
 
       let tmtMilIdx = upper.findIndex(h => h === "TMT MIL/PA" || h.includes("TMT MIL/PA") || h.includes("TMT MIL / PA") || h.includes("TMT MIL"));
       if (tmtMilIdx < 0) tmtMilIdx = upper.findIndex(h => h === "TMT MASUK");
-      if (tmtMilIdx < 0 && isFullSheet) tmtMilIdx = 15; // Kolom P
+      if (tmtMilIdx < 0 && isFullSheet) tmtMilIdx = 15;
 
       let catatanIdx = upper.findIndex(h => h === "CATATAN");
       if (catatanIdx < 0) catatanIdx = upper.findIndex(h => h.startsWith("CATATAN") || h.includes("CATATAN"));
-      if (catatanIdx < 0 && isFullSheet) catatanIdx = 16; // Kolom Q
+      if (catatanIdx < 0 && isFullSheet) catatanIdx = 16;
 
       let tmtPisahIdx = upper.findIndex(h => h === "TMT PISAH" || h.includes("TMT PISAH"));
-      if (tmtPisahIdx < 0 && isFullSheet) tmtPisahIdx = 17; // Kolom R
+      if (tmtPisahIdx < 0 && isFullSheet) tmtPisahIdx = 17;
 
       return {
         nrp: upper.findIndex(h => h === "NRP"),
@@ -848,7 +987,7 @@
 
     function buildWaLink(rec) {
       const m = rec.meta;
-      const headerData = `*DATA PERSONEL*\n` +
+      const headerData = `*DATA PERSONEL KORPASGAT*\n` +
         `Nama : ${rec.nama}\n` +
         `Pangkat : ${rec.pkt}\n` +
         `NRP : ${rec.nrp}\n` +
@@ -937,18 +1076,18 @@
 
           let badgeH1 = `<span class="text-slate-600 font-mono-code text-xs">—</span>`;
           if (m.daysUntil === 1) {
-            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
+            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/15 text-amber-300 border border-amber-400/40 shadow-[0_0_8px_rgba(245,158,11,0.16)]">
               🎂 H-1 BESOK (${escapeHtml(m.labelH1)})
             </span>`;
           } else if (m.daysUntil === 2 || m.daysUntil === 3) {
-            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/40">
+            badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-sky-500/15 text-sky-300 border border-sky-400/35">
               ⏳ H-${m.daysUntil} (H-1: ${escapeHtml(m.labelH1)})
             </span>`;
           }
 
           let badgeHariIni = `<span class="text-slate-600 text-xs">—</span>`;
           if (m.isHariIniUltah) {
-            badgeHariIni = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
+            badgeHariIni = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/15 text-emerald-300 border border-emerald-400/40 shadow-[0_0_8px_rgba(16,185,129,0.16)]">
               🎉 HARI INI ULTAH (${escapeHtml(m.usiaNext)})
             </span>`;
           } else if (m.daysUntil >= 1 && m.daysUntil <= 3) {
@@ -956,8 +1095,8 @@
           }
 
           const rowHighlight = m.isHariIniUltah
-            ? "bg-emerald-500/[0.08] hover:bg-emerald-500/[0.14]"
-            : (m.isBesokUltah ? "bg-amber-500/[0.06] hover:bg-amber-500/[0.12]" : "hover:bg-sky-500/[0.07]");
+            ? "bg-emerald-500/[0.06] hover:bg-emerald-500/[0.12]"
+            : (m.isBesokUltah ? "bg-amber-500/[0.05] hover:bg-amber-500/[0.10]" : "hover:bg-sky-500/[0.06]");
 
           const waHref = buildWaLink(rec);
 
@@ -966,25 +1105,25 @@
             : `<span class="text-slate-600 font-mono-code text-xs">—</span>`;
 
           const catatanHtml = rec.catatan && rec.catatan !== "-"
-            ? `<span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/95 text-amber-200 border border-amber-500/30 whitespace-normal leading-snug">${escapeHtml(rec.catatan)}</span>`
+            ? `<span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/90 text-amber-200 border border-amber-500/25 whitespace-normal leading-snug shadow-sm">${escapeHtml(rec.catatan)}</span>`
             : `<span class="text-slate-600 text-xs">—</span>`;
 
           return `<tr onclick="openPersonDetail(${startNumber + idx})" class="${rowHighlight} transition cursor-pointer">
-            <td class="py-3 px-3 text-slate-400 font-mono-code text-xs">${startNumber + idx + 1}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${badgeH1}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${badgeHariIni}</td>
-            <td class="py-3 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(rec.nama)}</td>
-            <td class="py-3 px-3 text-xs font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(rec.pkt)}</td>
-            <td class="py-3 px-3 font-mono-code text-xs text-sky-400 font-semibold whitespace-nowrap">${escapeHtml(rec.nrp)}</td>
-            <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.jabatan)}</td>
-            <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.ttl)}</td>
-            <td class="py-3 px-3 font-mono-code text-xs font-bold text-emerald-300 whitespace-nowrap">${escapeHtml(m.usiaSekarang)}</td>
-            <td class="py-3 px-3 font-mono-code text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.tmtMilPa)}</td>
-            <td class="py-3 px-3 whitespace-nowrap">${tmtPisahHtml}</td>
-            <td class="py-3 px-3 text-xs text-slate-300 max-w-xs">${catatanHtml}</td>
+            <td class="td-3d py-3 px-3 text-slate-400 font-mono-code text-xs">${startNumber + idx + 1}</td>
+            <td class="td-3d py-3 px-3 whitespace-nowrap">${badgeH1}</td>
+            <td class="td-3d py-3 px-3 whitespace-nowrap">${badgeHariIni}</td>
+            <td class="td-3d py-3 px-3 font-bold text-white whitespace-nowrap">${escapeHtml(rec.nama)}</td>
+            <td class="td-3d py-3 px-3 text-xs font-semibold text-slate-200 whitespace-nowrap">${escapeHtml(rec.pkt)}</td>
+            <td class="td-3d py-3 px-3 font-mono-code text-xs text-sky-400 font-semibold whitespace-nowrap">${escapeHtml(rec.nrp)}</td>
+            <td class="td-3d py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.jabatan)}</td>
+            <td class="td-3d py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.ttl)}</td>
+            <td class="td-3d py-3 px-3 font-mono-code text-xs font-bold text-emerald-300 whitespace-nowrap">${escapeHtml(m.usiaSekarang)}</td>
+            <td class="td-3d py-3 px-3 font-mono-code text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.tmtMilPa)}</td>
+            <td class="td-3d py-3 px-3 whitespace-nowrap">${tmtPisahHtml}</td>
+            <td class="td-3d py-3 px-3 text-xs text-slate-300 max-w-xs">${catatanHtml}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
               <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="${rec.wa ? 'Chat WA ' + rec.wa : 'Kirim Ucapan via WhatsApp'}"
-                 class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-sm">
+                 class="btn-3d inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/85 hover:bg-emerald-500 text-white border border-emerald-400/35">
                 <svg class="w-3.5 h-3.5 fill-current" viewBox="0 0 24 24"><path d="M12.031 6.172c-3.181 0-5.767 2.586-5.768 5.766-.001 1.298.38 2.27 1.019 3.287l-.582 2.128 2.182-.573c.978.58 1.911.928 3.145.929 3.178 0 5.767-2.587 5.768-5.766.001-3.187-2.575-5.77-5.764-5.771zm3.392 8.244c-.144.405-.837.774-1.17.824-.299.045-.677.063-1.092-.069-.252-.08-.575-.187-.988-.365-1.739-.751-2.874-2.502-2.961-2.617-.087-.116-.708-.94-.708-1.793s.448-1.273.607-1.446c.159-.173.346-.217.462-.217l.332.006c.106.005.249-.04.39.298.144.347.491 1.2.534 1.287.043.087.072.188.014.304-.058.116-.087.188-.173.289l-.26.304c-.087.086-.177.18-.076.354.101.174.449.741.964 1.201.662.591 1.221.774 1.394.86s.274.072.376-.043c.101-.116.433-.506.549-.68.116-.173.231-.145.39-.087s1.011.477 1.184.564.289.13.332.202c.045.072.045.419-.1.824z"/></svg>
                 <span>WA</span>
               </a>
@@ -1009,10 +1148,10 @@
       }
 
       const groups = [
-        { day: 0, title: "🎉 HARI INI ULTAH", color: "border-emerald-400/40 bg-emerald-500/10 text-emerald-300" },
-        { day: 1, title: "🎂 BESOK (H-1)", color: "border-amber-400/40 bg-amber-500/10 text-amber-300" },
-        { day: 2, title: "⏳ 2 HARI LAGI (H-2)", color: "border-sky-400/40 bg-sky-500/10 text-sky-300" },
-        { day: 3, title: "📅 3 HARI LAGI (H-3)", color: "border-indigo-400/40 bg-indigo-500/10 text-indigo-300" }
+        { day: 0, title: "🎉 HARI INI ULTAH", color: "border-emerald-400/35 bg-emerald-500/10 text-emerald-300" },
+        { day: 1, title: "🎂 BESOK (H-1)", color: "border-amber-400/35 bg-amber-500/10 text-amber-300" },
+        { day: 2, title: "⏳ 2 HARI LAGI (H-2)", color: "border-sky-400/35 bg-sky-500/10 text-sky-300" },
+        { day: 3, title: "📅 3 HARI LAGI (H-3)", color: "border-indigo-400/35 bg-indigo-500/10 text-indigo-300" }
       ];
 
       grid.innerHTML = groups.map(g => {
@@ -1021,10 +1160,10 @@
           ? items.slice(0, 3).map(r => `${r.pkt} ${r.nama}`).join(", ") + (items.length > 3 ? ` (+${items.length - 3} lainnya)` : "")
           : "Tidak ada personel";
 
-        return `<div class="p-2.5 rounded-xl border ${g.color}">
+        return `<div class="p-2.5 rounded-xl border shadow-[0_4px_10px_rgba(0,0,0,0.45),inset_0_1px_0_rgba(255,255,255,0.06)] ${g.color}">
           <div class="flex items-center justify-between font-bold text-[11px]">
             <span>${g.title}</span>
-            <span class="px-1.5 py-0.2 rounded bg-black/30">${items.length}</span>
+            <span class="px-1.5 py-0.2 rounded bg-black/35">${items.length}</span>
           </div>
           <div class="text-[11px] text-slate-200 mt-1 line-clamp-2">${escapeHtml(names)}</div>
         </div>`;
@@ -1046,7 +1185,7 @@
     function setFilterStatus(newStatus) {
       state.filterStatus = newStatus;
       state.page = 1;
-      document.querySelectorAll(".stat-card").forEach(el => el.classList.remove("active-card"));
+      document.querySelectorAll(".stat-card-3d").forEach(el => el.classList.remove("active-card"));
       const activeEl = document.getElementById("card-" + newStatus);
       if (activeEl) activeEl.classList.add("active-card");
       applyClientSideFilters();
@@ -1107,14 +1246,14 @@
         : "Kirim Data Personel via WhatsApp";
 
       grid.innerHTML = fields.map(f => `
-        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/15 border border-amber-400/40 sm:col-span-2' : (f.fullWidth ? 'bg-slate-900/80 border border-slate-800 sm:col-span-2' : 'bg-slate-900/80 border border-slate-800')}">
+        <div class="p-3 rounded-xl shadow-[0_4px_10px_rgba(0,0,0,0.5),inset_0_1px_0_rgba(255,255,255,0.05)] ${f.highlight ? 'bg-amber-500/15 border border-amber-400/35 sm:col-span-2' : (f.fullWidth ? 'bg-slate-900/90 border border-slate-800 sm:col-span-2' : 'bg-slate-900/90 border border-slate-800')}">
           <div class="text-[10px] font-bold uppercase tracking-wider ${f.highlight ? 'text-amber-300' : 'text-sky-400'}">${escapeHtml(f.label)}</div>
           <div class="text-xs sm:text-sm font-bold text-white mt-1 whitespace-pre-line">${escapeHtml(f.value)}</div>
         </div>
       `).join("") + `
         <div class="sm:col-span-2 pt-2">
           <a href="${waHref}" target="_blank" rel="noopener noreferrer"
-             class="w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-lg">
+             class="btn-3d w-full inline-flex items-center justify-center gap-2 px-4 py-3 rounded-xl text-xs sm:text-sm font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/35">
             <span>💬 ${waBtnLabel}</span>
           </a>
         </div>
