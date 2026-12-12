@@ -85,10 +85,6 @@
     }
 
     .stat-card {
-      transition: transform 0.15s ease, border-color 0.15s ease;
-    }
-
-    .stat-card {
       transition: all 0.2s cubic-bezier(0.4, 0, 0.2, 1);
     }
     .stat-card:hover {
@@ -115,7 +111,6 @@
       <!-- Brand / Judul -->
       <div class="flex items-center gap-3">
         <div class="w-10 h-10 rounded-xl bg-gradient-to-br from-sky-500/20 to-slate-900 border border-sky-400/40 flex items-center justify-center shadow-lg shadow-sky-500/10">
-          <!-- Ikon Hexagon Honeycomb -->
           <svg class="w-6 h-6 text-sky-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
             <polygon points="12 2 21 7 21 17 12 22 3 17 3 7 12 2"></polygon>
             <circle cx="12" cy="12" r="3"></circle>
@@ -261,7 +256,7 @@
         <input
           type="text"
           id="searchInput"
-          placeholder="Cari Nama Personel, Pangkat, NRP, Jabatan Baru, atau Tempat Lahir..."
+          placeholder="Cari Nama, Pangkat, NRP, Jabatan Baru, Tempat/Tgl Lahir, TMT MIL/PA, TMT Pisah, atau Catatan..."
           oninput="handleSearchInput()"
           class="w-full pl-10 pr-4 py-2.5 rounded-xl bg-slate-950/80 border border-sky-500/25 text-sm text-white placeholder-slate-500 focus:outline-none focus:border-sky-400 transition"
         />
@@ -272,7 +267,7 @@
       </button>
     </div>
 
-    <!-- TABEL DATA PERSONEL (KOLOM INTI RINGAN) -->
+    <!-- TABEL DATA PERSONEL -->
     <div class="glass-panel rounded-2xl overflow-hidden shadow-xl shadow-black/40">
       <div class="overflow-x-auto">
         <table class="w-full text-left border-collapse">
@@ -286,12 +281,16 @@
               <th class="py-3.5 px-3">NRP</th>
               <th class="py-3.5 px-3">Jabatan Baru</th>
               <th class="py-3.5 px-3">Tempat, Tanggal Lahir</th>
+              <th class="py-3.5 px-3">Usia Sekarang</th>
+              <th class="py-3.5 px-3">TMT MIL/PA</th>
+              <th class="py-3.5 px-3">TMT Pisah</th>
+              <th class="py-3.5 px-3 min-w-[160px]">Catatan</th>
               <th class="py-3.5 px-3 text-center">WA</th>
             </tr>
           </thead>
           <tbody id="tableBody" class="divide-y divide-slate-800/80 text-xs sm:text-sm">
             <tr>
-              <td colspan="9" class="py-12 text-center text-slate-400">
+              <td colspan="13" class="py-12 text-center text-slate-400">
                 Memuat data langsung dari server...
               </td>
             </tr>
@@ -319,13 +318,13 @@
     <!-- FOOTER KEAMANAN READ-ONLY -->
     <footer class="text-center text-[11px] text-slate-500 pt-4 pb-6 space-y-1">
       <div>🔒 <strong class="text-slate-400">Aplikasi Murni Online & Read-Only:</strong> Data hanya dapat dilihat, tidak memiliki akses ubah/hapus ke Google Sheet.</div>
-      <div>Mode Ringan (5 Kolom Utama + H-1 Ultah) • Klik baris personel untuk melihat kartu ringkas.</div>
+      <div>Dilengkapi Kolom Usia Sekarang, TMT MIL/PA, TMT Pisah & Catatan • Klik baris personel untuk melihat kartu ringkas.</div>
     </footer>
   </main>
 
-  <!-- MODAL DETAIL PERSONEL (5 KOLOM UTAMA + H-1 ULTAH) -->
+  <!-- MODAL DETAIL PERSONEL -->
   <div id="detailModal" class="fixed inset-0 z-50 hidden items-center justify-center bg-black/80 backdrop-blur-sm p-4" onclick="if(event.target===this) closeDetailModal()">
-    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden">
+    <div class="bg-[#0b121a] border border-sky-500/40 rounded-2xl w-full max-w-xl flex flex-col shadow-2xl overflow-hidden max-h-[90vh]">
       <div class="px-5 py-4 bg-slate-950/90 border-b border-sky-500/25 flex items-center justify-between gap-3">
         <div>
           <h2 id="modalPersonName" class="text-base sm:text-lg font-extrabold text-white">Detail Personel</h2>
@@ -351,11 +350,11 @@
 
       <div class="space-y-3 text-xs text-slate-300">
         <p class="leading-relaxed text-slate-400">
-          Aplikasi otomatis mencoba membaca Google Sheet ID <code class="text-sky-300">1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk</code> (Sheet <code class="text-sky-300">MASTER</code>). Jika sheet bersifat privat, tempelkan URL Web App <strong>Google Apps Script (/exec)</strong> di bawah ini untuk memuat seluruh 11.894 baris secara langsung.
+          Aplikasi terhubung ke Google Sheet <code class="text-sky-300">master des 2026</code> (Sheet <code class="text-sky-300">MASTER</code>) melalui URL Google Apps Script Web App.
         </p>
 
         <div>
-          <label class="block font-bold text-sky-300 mb-1.5">URL Google Apps Script Web App (Opsional jika Sheet Publik)</label>
+          <label class="block font-bold text-sky-300 mb-1.5">URL Google Apps Script Web App</label>
           <input
             type="url"
             id="appsScriptUrlInput"
@@ -369,7 +368,7 @@
 
       <div class="flex flex-wrap justify-end gap-2 pt-2 border-t border-slate-800">
         <button onclick="clearScriptUrl()" class="px-3.5 py-2 rounded-xl text-xs font-semibold bg-slate-800 hover:bg-slate-700 text-slate-300">
-          Gunakan Mode Otomatis
+          Reset ke URL Utama
         </button>
         <button onclick="saveScriptUrl()" class="px-4 py-2 rounded-xl text-xs font-bold bg-sky-600 hover:bg-sky-500 text-white">
           Simpan & Sinkronkan Live
@@ -380,16 +379,15 @@
 
   <script>
     // =========================================================================
-    // KONFIGURASI GOOGLE SHEET TARGET
+    // KONFIGURASI GOOGLE SHEET TARGET & URL APPS SCRIPT TERBARU
     // =========================================================================
     const SPREADSHEET_ID = "1Q3he7TjPS9TNauncBuk38sMKkJr3voDGGS1fww522uk";
     const SHEET_NAME = "MASTER";
-    // URL Web App Apps Script (/exec) terbaru terpasang permanen:
-    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbwXDKvMvYVKfutJBKZcFRnBz57GaN2yJU75ADOVRJpg8o3H9kqVYgC1zEIZOm4yCH7UBA/exec";
+    const DEFAULT_APPS_SCRIPT_URL = "https://script.google.com/macros/s/AKfycbyszDDUQG-JRgDI1AvhYrPQUXisbNB6DbeY9WJOzvdUNOaPZkY2wnzcE-zCiWb26mE17w/exec";
 
     let state = {
       scriptUrl: DEFAULT_APPS_SCRIPT_URL,
-      filterStatus: "RADAR_3_HARI", // Default menampilkan pantauan 3 hari berturut-turut s.d. Hari H
+      filterStatus: "RADAR_3_HARI",
       searchQuery: "",
       page: 1,
       limit: 30,
@@ -402,7 +400,7 @@
     };
     localStorage.setItem("master_personel_exec_url", DEFAULT_APPS_SCRIPT_URL);
 
-    // 1. Pastikan TIDAK ADA Service Worker offline cache yang aktif (aman untuk iframe/sandbox)
+    // 1. Pastikan TIDAK ADA Service Worker offline cache yang aktif
     try {
       if ("serviceWorker" in navigator && window.isSecureContext && window.self === window.top) {
         navigator.serviceWorker.getRegistrations()
@@ -413,9 +411,7 @@
           })
           .catch(() => {});
       }
-    } catch (e) {
-      // Abaikan jika dijalankan di lingkungan sandboxed iframe
-    }
+    } catch (e) {}
 
     // 2. Bangun Manifest & Ikon Aplikasi Dinamis untuk Install di HP & PC
     (function initPwaManifest() {
@@ -458,10 +454,9 @@
     }
 
     // =========================================================================
-    // UTILITAS TANGGAL & PERHITUNGAN H-1 ULANG TAHUN
+    // UTILITAS TANGGAL, USIA SEKARANG & PERHITUNGAN H-1 ULANG TAHUN
     // =========================================================================
     function getWibDates() {
-      // Gunakan waktu lokal/WIB saat ini
       const now = new Date();
       const tomorrow = new Date(now.getTime() + 24 * 60 * 60 * 1000);
       return {
@@ -496,17 +491,55 @@
       return { day, month, year };
     }
 
-    function computeBirthdayMeta(tglLahirStr, ketDinasStr, catatanStr, dateCtx) {
-      const isNonAktif = /pensiun|md|meninggal|pecat/i.test(`${ketDinasStr || ""} ${catatanStr || ""}`);
+    function formatSheetDate(val) {
+      if (val === null || val === undefined) return "";
+      const s = String(val).trim();
+      if (!s || s === "-") return "";
+
+      const isoMatch = s.match(/^(\d{4})-(\d{2})-(\d{2})T/);
+      if (isoMatch) {
+        return `${isoMatch[3]}-${isoMatch[2]}-${isoMatch[1]}`;
+      }
+
+      const slashParts = s.split("/");
+      if (slashParts.length === 3) {
+        const p1 = parseInt(slashParts[0], 10);
+        const p2 = parseInt(slashParts[1], 10);
+        const p3 = parseInt(slashParts[2], 10);
+        if (!isNaN(p1) && !isNaN(p2) && !isNaN(p3) && p3 > 1900) {
+          const day = p2 <= 31 && p1 <= 12 ? p2 : p1;
+          const month = p2 <= 31 && p1 <= 12 ? p1 : p2;
+          return `${String(day).padStart(2, "0")}-${String(month).padStart(2, "0")}-${p3}`;
+        }
+      }
+
+      return s;
+    }
+
+    function computeBirthdayMeta(tglLahirStr, ketDinasStr, catatanStr, tmtPisahStr, dateCtx) {
+      const hasTmtPisah = Boolean(tmtPisahStr && tmtPisahStr !== "-");
+      const isNonAktif = hasTmtPisah || /pensiun|md|meninggal|pecat/i.test(`${ketDinasStr || ""} ${catatanStr || ""}`);
       const parsed = parseTanggalIndo(tglLahirStr);
       let labelH1 = "";
-      let daysUntil = null; // 0 = Hari Ini, 1 = Besok (H-1), 2 = H-2, 3 = H-3
+      let daysUntil = null;
       let isBesokUltah = false;
       let isHariIniUltah = false;
       let isWithin3Days = false;
       let usiaNext = "";
+      let usiaSekarang = "-";
 
       if (parsed) {
+        let ageNow = dateCtx.curYear - parsed.year;
+        const hasHadBirthdayThisYear =
+          dateCtx.todayMonth > parsed.month ||
+          (dateCtx.todayMonth === parsed.month && dateCtx.todayDay >= parsed.day);
+        if (!hasHadBirthdayThisYear) {
+          ageNow -= 1;
+        }
+        if (ageNow >= 0) {
+          usiaSekarang = `${ageNow} Thn`;
+        }
+
         const todayMidnight = new Date(dateCtx.curYear, dateCtx.todayMonth - 1, dateCtx.todayDay);
         let bdayTarget = new Date(dateCtx.curYear, parsed.month - 1, parsed.day);
         if (bdayTarget.getTime() < todayMidnight.getTime()) {
@@ -517,7 +550,6 @@
         daysUntil = diffDays;
         usiaNext = `${bdayTarget.getFullYear() - parsed.year} Thn`;
 
-        // H-1 & Countdown hanya tampil jika masih dalam rentang 3 hari menjelang ulang tahun (H-3, H-2, H-1)
         if (diffDays >= 1 && diffDays <= 3) {
           const hMinus1 = new Date(bdayTarget.getTime() - 24 * 60 * 60 * 1000);
           labelH1 = `${String(hMinus1.getDate()).padStart(2, "0")}-${String(hMinus1.getMonth() + 1).padStart(2, "0")}`;
@@ -529,7 +561,7 @@
         }
       }
 
-      return { isNonAktif, labelH1, daysUntil, isBesokUltah, isHariIniUltah, isWithin3Days, usiaNext };
+      return { isNonAktif, labelH1, daysUntil, isBesokUltah, isHariIniUltah, isWithin3Days, usiaNext, usiaSekarang };
     }
 
     // =========================================================================
@@ -547,7 +579,6 @@
         `Hari Ini: ${dateCtx.todayStr} | Besok (Target H-1): ${dateCtx.tmrStr}`;
 
       try {
-        // 1. Jika URL Apps Script tersedia, gunakan endpoint server-side Apps Script
         if (state.scriptUrl) {
           try {
             await fetchFromAppsScript(dateCtx, isSilentBackground);
@@ -557,15 +588,13 @@
           }
         }
 
-        // 2. Coba baca langsung via Google Visualization API (gviz/tq) tanpa cache
         try {
           await fetchFromGvizLive(dateCtx);
           return;
         } catch (err) {
-          console.warn("Jalur gviz langsung dibatasi akses privat/CORS, beralih ke pratinjau sampel struktur sheet MASTER:", err);
+          console.warn("Jalur gviz langsung dibatasi akses privat/CORS:", err);
         }
 
-        // 3. Fallback Pratinjau Interaktif dengan Sampel Data Nyata dari Sheet 'MASTER'
         if (!isSilentBackground) {
           loadFallbackSampleData(dateCtx);
         }
@@ -577,30 +606,46 @@
 
     async function fetchFromAppsScript(dateCtx, isSilentBackground = false) {
       const parseRows = (rawRows, idxMap) => (rawRows || []).map(r => {
-        const v = r.values;
-        const tmpt = idxMap.tmptLahir >= 0 ? String(v[idxMap.tmptLahir] || "").trim() : "";
-        const tgl = idxMap.tglLahir >= 0 ? String(v[idxMap.tglLahir] || "").trim() : "";
-        const ket = idxMap.ketDinas >= 0 ? String(v[idxMap.ketDinas] || "").trim() : "";
-        const cat = idxMap.catatan >= 0 ? String(v[idxMap.catatan] || "").trim() : "";
-        const waRaw = idxMap.wa >= 0 ? String(v[idxMap.wa] || "").trim() : "";
+        const v = r.values || [];
+        const getCell = (idx, fallbackObjKeys = []) => {
+          if (idx >= 0 && v[idx] !== undefined && v[idx] !== null && String(v[idx]).trim() !== "") {
+            return String(v[idx]).trim();
+          }
+          for (const key of fallbackObjKeys) {
+            if (r[key] !== undefined && r[key] !== null && String(r[key]).trim() !== "") {
+              return String(r[key]).trim();
+            }
+          }
+          return "";
+        };
 
-        const computedMeta = computeBirthdayMeta(tgl, ket, cat, dateCtx);
-        if (r.meta && typeof r.meta.isNonAktif === "boolean") {
+        const tmpt = getCell(idxMap.tmptLahir, ["TEMPAT LAHIR", "tempatLahir"]);
+        const tgl = formatSheetDate(getCell(idxMap.tglLahir, ["TGL LAHIR", "tglLahir"]));
+        const ket = getCell(idxMap.ketDinas, ["KET DINAS", "ketDinas"]);
+        const cat = getCell(idxMap.catatan, ["CATATAN", "catatan"]);
+        const tmtMil = formatSheetDate(getCell(idxMap.tmtMilPa, ["TMT MIL/PA", "tmtMilPa", "TMT Masuk"]));
+        const tmtPisah = formatSheetDate(getCell(idxMap.tmtPisah, ["TMT PISAH", "tmtPisah"]));
+        const waRaw = getCell(idxMap.wa, ["WA", "wa"]);
+
+        const computedMeta = computeBirthdayMeta(tgl, ket, cat, tmtPisah, dateCtx);
+        if (r.meta && typeof r.meta.isNonAktif === "boolean" && !tmtPisah) {
           computedMeta.isNonAktif = r.meta.isNonAktif;
         }
 
         return {
-          nama: String(v[idxMap.nama] || "-").trim(),
-          pkt: String(v[idxMap.pkt] || "-").trim(),
-          nrp: String(v[idxMap.nrp] || "-").trim(),
-          jabatan: String(v[idxMap.jabatan] || "-").trim(),
+          nama: getCell(idxMap.nama, ["NAMA", "nama"]) || "-",
+          pkt: getCell(idxMap.pkt, ["PKT", "pkt"]) || "-",
+          nrp: getCell(idxMap.nrp, ["NRP", "nrp"]) || "-",
+          jabatan: getCell(idxMap.jabatan, ["JABATAN BARU", "jabatan"]) || "-",
           ttl: [tmpt, tgl].filter(Boolean).join(", ") || "-",
+          tmtMilPa: tmtMil || "-",
+          tmtPisah: tmtPisah || "-",
+          catatan: cat || "-",
           wa: formatWaNumber(waRaw),
           meta: computedMeta
         };
       });
 
-      // Jika pembaruan otomatis di latar belakang (silent), langsung tarik penuh tanpa kedip layar
       if (isSilentBackground && state.allRecords.length > 0) {
         const fullUrl = new URL(state.scriptUrl);
         fullUrl.searchParams.set("status", "SEMUA");
@@ -622,7 +667,7 @@
         return;
       }
 
-      // LANGKAH 1 (FAST FIRST PAINT): Tarik cepat data prioritas agar tabel langsung muncul < 1 detik
+      // LANGKAH 1 (FAST FIRST PAINT)
       const fastUrl = new URL(state.scriptUrl);
       fastUrl.searchParams.set("status", "SEMUA");
       fastUrl.searchParams.set("q", "");
@@ -638,12 +683,11 @@
       state.mode = "APPS_SCRIPT_FAST";
       const idxMap = mapColumnIndices(fastJson.headers || []);
 
-      // Tampilkan batch awal seketika
       state.allRecords = parseRows(fastJson.rows, idxMap);
       updateSourceBanner("MEMUAT PENUH...", `Menampilkan batch awal • Menarik sisa seluruh data di latar belakang...`);
       applyClientSideFilters();
 
-      // LANGKAH 2 (BACKGROUND SYNC): Tarik sisa seluruh data di latar belakang tanpa memblokir layar
+      // LANGKAH 2 (BACKGROUND SYNC)
       const fullUrl = new URL(state.scriptUrl);
       fullUrl.searchParams.set("status", "SEMUA");
       fullUrl.searchParams.set("q", "");
@@ -671,9 +715,8 @@
       if (!res.ok) throw new Error("HTTP " + res.status);
       const text = await res.text();
 
-      // Ekstrak JSON dari pembungkus google.visualization.Query.setResponse(...)
       const jsonMatch = text.match(/google\.visualization\.Query\.setResponse\(([\s\S]*)\);?/);
-      if (!jsonMatch) throw new Error("Format respon tidak valid (Sheet mungkin belum dibagikan publik)");
+      if (!jsonMatch) throw new Error("Format respon tidak valid");
       const gviz = JSON.parse(jsonMatch[1]);
       if (gviz.status === "error") throw new Error("Sheet membutuhkan izin akses");
 
@@ -696,12 +739,14 @@
         const nrp = getVal(idxMap.nrp);
         if (!nama && !nrp) return;
 
-        const tglLahir = getVal(idxMap.tglLahir);
+        const tglLahir = formatSheetDate(getVal(idxMap.tglLahir));
         const tmptLahir = getVal(idxMap.tmptLahir);
         const ketDinas = getVal(idxMap.ketDinas);
         const catatan = getVal(idxMap.catatan);
+        const tmtMilPa = formatSheetDate(getVal(idxMap.tmtMilPa));
+        const tmtPisah = formatSheetDate(getVal(idxMap.tmtPisah));
         const waRaw = getVal(idxMap.wa);
-        const meta = computeBirthdayMeta(tglLahir, ketDinas, catatan, dateCtx);
+        const meta = computeBirthdayMeta(tglLahir, ketDinas, catatan, tmtPisah, dateCtx);
 
         records.push({
           nama: nama || "-",
@@ -709,13 +754,16 @@
           nrp: nrp || "-",
           jabatan: getVal(idxMap.jabatan) || "-",
           ttl: [tmptLahir, tglLahir].filter(Boolean).join(", ") || "-",
+          tmtMilPa: tmtMilPa || "-",
+          tmtPisah: tmtPisah || "-",
+          catatan: catatan || "-",
           wa: formatWaNumber(waRaw),
           meta
         });
       });
 
       state.allRecords = records;
-      updateSourceBanner("LIVE GOOGLE SHEET (RINGAN)", `Sinkronisasi langsung (${records.length.toLocaleString("id-ID")} baris) • ${dateCtx.todayStr}`);
+      updateSourceBanner("LIVE GOOGLE SHEET", `Sinkronisasi langsung (${records.length.toLocaleString("id-ID")} baris) • ${dateCtx.todayStr}`);
       applyClientSideFilters();
     }
 
@@ -732,12 +780,12 @@
       const tglH3 = `${pad(d3.getDate())}-${pad(d3.getMonth() + 1)}-1996`;
 
       const sampleRaw = [
-        { nama: "ANDI WIJAYA, S.T.", pkt: "KAPTEN CZI", nrp: "11110023190888", jabatan: "PASI KONSTRUKSI", tmpt: "SURABAYA", tgl: tglHariIni, ket: "AKTIF", wa: "6281234567890" },
-        { nama: "BUDI SANTOSO, S.H.", pkt: "MAYOR INF", nrp: "11080014250585", jabatan: "DANRAMIL 0901/CIMAHI TENGAH", tmpt: "BANDUNG", tgl: tglH1, ket: "AKTIF", wa: "6281298765432" },
-        { nama: "AGUS HERMAWAN", pkt: "SERKA", nrp: "21130048120992", jabatan: "BAMIN LOGISTIK KOMPI A", tmpt: "GARUT", tgl: tglH2, ket: "AKTIF", wa: "" },
-        { nama: "DEDI KURNIAWAN", pkt: "KOPTU", nrp: "31160198231196", jabatan: "TAMUDI POKPIM", tmpt: "SUBANG", tgl: tglH3, ket: "AKTIF", wa: "" },
-        { nama: "HENDRA PRASETYA, M.Han.", pkt: "LETKOL SUS", nrp: "542091", jabatan: "KASUBDIS MATRA UDARA", tmpt: "JAKARTA", tgl: "15-08-1980", ket: "AKTIF", wa: "" },
-        { nama: "ARIF WICAKSONO", pkt: "KOLONEL PNB", nrp: "519874", jabatan: "KADISOPS LANUD", tmpt: "YOGYAKARTA", tgl: "19-06-1975", ket: "PENSIUN", wa: "" }
+        { nama: "ANDI WIJAYA, S.T.", pkt: "KAPTEN CZI", nrp: "11110023190888", jabatan: "PASI KONSTRUKSI", tmpt: "SURABAYA", tgl: tglHariIni, tmtMil: "01-07-2011", tmtPisah: "", ket: "AKTIF", catatan: "AKTIF", wa: "6281234567890" },
+        { nama: "BUDI SANTOSO, S.H.", pkt: "MAYOR INF", nrp: "11080014250585", jabatan: "DANRAMIL 0901/CIMAHI TENGAH", tmpt: "BANDUNG", tgl: tglH1, tmtMil: "01-07-2008", tmtPisah: "", ket: "AKTIF", catatan: "SESKO", wa: "6281298765432" },
+        { nama: "AGUS HERMAWAN", pkt: "SERKA", nrp: "21130048120992", jabatan: "BAMIN LOGISTIK KOMPI A", tmpt: "GARUT", tgl: tglH2, tmtMil: "15-03-2013", tmtPisah: "", ket: "AKTIF", catatan: "-", wa: "" },
+        { nama: "DEDI KURNIAWAN", pkt: "KOPTU", nrp: "31160198231196", jabatan: "TAMUDI POKPIM", tmpt: "SUBANG", tgl: tglH3, tmtMil: "20-04-2016", tmtPisah: "", ket: "AKTIF", catatan: "SIAGA", wa: "" },
+        { nama: "Chairul Akbar, S.H", pkt: "Marsda", nrp: "504313", jabatan: "Pati Mabes TNI AU", tmpt: "Padang", tgl: "04-04-1955", tmtMil: "01-12-1978", tmtPisah: "30-05-2013", ket: "Pensiun", catatan: "PENSIUN", wa: "" },
+        { nama: "M.B. Manurung", pkt: "Marsda", nrp: "504816", jabatan: "Staf Khusus Kasau", tmpt: "Porsea", tgl: "13-11-1957", tmtMil: "01-03-1981", tmtPisah: "10-08-2015", ket: "MD (10-8-2015)", catatan: "MD (10-8-2015)", wa: "" }
       ];
 
       state.allRecords = sampleRaw.map(row => ({
@@ -746,28 +794,46 @@
         nrp: row.nrp,
         jabatan: row.jabatan,
         ttl: `${row.tmpt}, ${row.tgl}`,
+        tmtMilPa: row.tmtMil || "-",
+        tmtPisah: row.tmtPisah || "-",
+        catatan: row.catatan || "-",
         wa: formatWaNumber(row.wa),
-        meta: computeBirthdayMeta(row.tgl, row.ket, "", dateCtx)
+        meta: computeBirthdayMeta(row.tgl, row.ket, row.catatan, row.tmtPisah, dateCtx)
       }));
 
       updateSourceBanner(
-        "MODE PRATINJAU (RINGAN)",
-        "Menampilkan 5 kolom utama, Radar 3 Hari Berturut-turut, Hari Ini Ultah & WA. Klik 'Sumber Data' untuk atur URL."
+        "MODE PRATINJAU",
+        "Gagal menghubungi URL Apps Script. Periksa izin akses Web App (Anyone) di menu 'Sumber Data'."
       );
       applyClientSideFilters();
     }
 
     function mapColumnIndices(headers) {
-      const upper = headers.map(h => String(h || "").toUpperCase());
+      const upper = headers.map(h => String(h || "").replace(/\s+/g, " ").toUpperCase().trim());
+      const isFullSheet = upper.length >= 20;
+
+      let tmtMilIdx = upper.findIndex(h => h === "TMT MIL/PA" || h.includes("TMT MIL/PA") || h.includes("TMT MIL / PA") || h.includes("TMT MIL"));
+      if (tmtMilIdx < 0) tmtMilIdx = upper.findIndex(h => h === "TMT MASUK");
+      if (tmtMilIdx < 0 && isFullSheet) tmtMilIdx = 15; // Kolom P
+
+      let catatanIdx = upper.findIndex(h => h === "CATATAN");
+      if (catatanIdx < 0) catatanIdx = upper.findIndex(h => h.startsWith("CATATAN") || h.includes("CATATAN"));
+      if (catatanIdx < 0 && isFullSheet) catatanIdx = 16; // Kolom Q
+
+      let tmtPisahIdx = upper.findIndex(h => h === "TMT PISAH" || h.includes("TMT PISAH"));
+      if (tmtPisahIdx < 0 && isFullSheet) tmtPisahIdx = 17; // Kolom R
+
       return {
         nrp: upper.findIndex(h => h === "NRP"),
-        pkt: upper.findIndex(h => h === "PKT"),
-        nama: upper.findIndex(h => h === "NAMA"),
-        jabatan: upper.findIndex(h => h.includes("JABATAN BARU")),
+        pkt: upper.findIndex(h => h === "PKT" || h === "PANGKAT"),
+        nama: upper.findIndex(h => h === "NAMA" || h === "NAMA PERSONEL"),
+        jabatan: upper.findIndex(h => h.includes("JABATAN BARU") || h === "JABATAN"),
         ketDinas: upper.findIndex(h => h.includes("KET DINAS")),
-        catatan: upper.findIndex(h => h === "CATATAN"),
+        tmtMilPa: tmtMilIdx,
+        catatan: catatanIdx,
+        tmtPisah: tmtPisahIdx,
         tmptLahir: upper.findIndex(h => h.includes("TEMPAT LAHIR") || h.includes("TMPT LAHIR")),
-        tglLahir: upper.findIndex(h => h.includes("TGL LAHIR")),
+        tglLahir: upper.findIndex(h => h.includes("TGL LAHIR") || h.includes("TANGGAL LAHIR")),
         wa: upper.findIndex(h => h === "WA" || h.includes("WHATSAPP") || h.includes("NO HP") || h.includes("TELEPON") || h.includes("HP"))
       };
     }
@@ -788,11 +854,14 @@
         `Pangkat : ${rec.pkt}\n` +
         `NRP : ${rec.nrp}\n` +
         `Jabatan Baru : ${rec.jabatan}\n` +
-        `Tempat, Tgl Lahir : ${rec.ttl}`;
+        `Tempat, Tgl Lahir : ${rec.ttl}\n` +
+        `Usia Sekarang : ${m.usiaSekarang}\n` +
+        `TMT MIL/PA : ${rec.tmtMilPa}\n` +
+        `TMT Pisah : ${rec.tmtPisah}\n` +
+        `Catatan : ${rec.catatan}`;
 
       let fullMessage = headerData;
 
-      // Ucapan ulang tahun hanya ditambahkan jika sudah masuk masa ultah (Hari H atau H-3 s.d. H-1)
       if (m.isWithin3Days) {
         let ucapan = `Selamat Ulang Tahun ${rec.pkt} ${rec.nama}, semoga senantiasa diberikan kesehatan, kesuksesan, dan kelancaran dalam menjalankan tugas.`;
         if (m.daysUntil === 1) {
@@ -821,13 +890,12 @@
         if (st === "HARI_INI_ULTAH" && (!rec.meta.isHariIniUltah || rec.meta.isNonAktif)) return false;
 
         if (q) {
-          const hay = `${rec.nama} ${rec.pkt} ${rec.nrp} ${rec.jabatan} ${rec.ttl}`.toLowerCase();
+          const hay = `${rec.nama} ${rec.pkt} ${rec.nrp} ${rec.jabatan} ${rec.ttl} ${rec.meta.usiaSekarang} ${rec.tmtMilPa} ${rec.tmtPisah} ${rec.catatan}`.toLowerCase();
           if (!hay.includes(q)) return false;
         }
         return true;
       });
 
-      // Urutkan otomatis dari Hari Ini (0), H-1 (1), H-2 (2), H-3 (3) saat mode Radar 3 Hari aktif
       if (st === "RADAR_3_HARI") {
         filtered.sort((a, b) => (a.meta.daysUntil ?? 99) - (b.meta.daysUntil ?? 99));
       }
@@ -837,7 +905,6 @@
     }
 
     function renderDashboard() {
-      // 1. Update Angka Statistik langsung dari memori sesi aktif
       const activeWithin3Days = state.allRecords.filter(r => r.meta.isWithin3Days && !r.meta.isNonAktif);
       const besokCount = state.allRecords.filter(r => r.meta.isBesokUltah && !r.meta.isNonAktif).length;
       const hariIniCount = state.allRecords.filter(r => r.meta.isHariIniUltah && !r.meta.isNonAktif).length;
@@ -849,10 +916,8 @@
       document.getElementById("statAktif").textContent = aktifCount.toLocaleString("id-ID");
       document.getElementById("statSemua").textContent = state.allRecords.length.toLocaleString("id-ID");
 
-      // Render Banner Info Ultah 3 Hari Berturut-turut (H-3, H-2, H-1, Hari H)
       renderThreeDayBanner(activeWithin3Days);
 
-      // 2. Paginasi & Render Baris Tabel (maksimal 30 baris per tampilan agar DOM sangat ringan)
       const totalItems = state.filteredRecords.length;
       const totalPages = Math.max(1, Math.ceil(totalItems / state.limit));
       const currentPage = Math.min(state.page, totalPages);
@@ -863,7 +928,7 @@
       const tbody = document.getElementById("tableBody");
       if (!pageRows.length) {
         tbody.innerHTML = `<tr>
-          <td colspan="9" class="py-12 text-center text-slate-400">
+          <td colspan="13" class="py-12 text-center text-slate-400">
             Tidak ada personel yang sesuai dengan filter atau pencarian saat ini.
           </td>
         </tr>`;
@@ -871,7 +936,6 @@
         tbody.innerHTML = pageRows.map((rec, idx) => {
           const m = rec.meta;
 
-          // Kolom H-1 / Countdown: HILANG (kosong '—') jika tanggal lahir masih lama (> 3 hari) atau sudah Hari H
           let badgeH1 = `<span class="text-slate-600 font-mono-code text-xs">—</span>`;
           if (m.daysUntil === 1) {
             badgeH1 = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-bold bg-amber-500/20 text-amber-300 border border-amber-400/50 shadow-[0_0_12px_rgba(245,158,11,0.25)]">
@@ -883,7 +947,6 @@
             </span>`;
           }
 
-          // Kolom Baru: Hari Ini Ulang Tahun
           let badgeHariIni = `<span class="text-slate-600 text-xs">—</span>`;
           if (m.isHariIniUltah) {
             badgeHariIni = `<span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-emerald-500/20 text-emerald-300 border border-emerald-400/50 shadow-[0_0_12px_rgba(16,185,129,0.25)]">
@@ -899,6 +962,14 @@
 
           const waHref = buildWaLink(rec);
 
+          const tmtPisahHtml = rec.tmtPisah && rec.tmtPisah !== "-"
+            ? `<span class="inline-block px-2 py-0.5 rounded-md text-[11px] font-mono-code font-semibold bg-rose-500/15 text-rose-300 border border-rose-500/30">${escapeHtml(rec.tmtPisah)}</span>`
+            : `<span class="text-slate-600 font-mono-code text-xs">—</span>`;
+
+          const catatanHtml = rec.catatan && rec.catatan !== "-"
+            ? `<span class="inline-block px-2.5 py-1 rounded-md text-[11px] font-medium bg-slate-800/95 text-amber-200 border border-amber-500/30 whitespace-normal leading-snug">${escapeHtml(rec.catatan)}</span>`
+            : `<span class="text-slate-600 text-xs">—</span>`;
+
           return `<tr onclick="openPersonDetail(${startNumber + idx})" class="${rowHighlight} transition cursor-pointer">
             <td class="py-3 px-3 text-slate-400 font-mono-code text-xs">${startNumber + idx + 1}</td>
             <td class="py-3 px-3 whitespace-nowrap">${badgeH1}</td>
@@ -908,6 +979,10 @@
             <td class="py-3 px-3 font-mono-code text-xs text-sky-400 font-semibold whitespace-nowrap">${escapeHtml(rec.nrp)}</td>
             <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.jabatan)}</td>
             <td class="py-3 px-3 text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.ttl)}</td>
+            <td class="py-3 px-3 font-mono-code text-xs font-bold text-emerald-300 whitespace-nowrap">${escapeHtml(m.usiaSekarang)}</td>
+            <td class="py-3 px-3 font-mono-code text-xs text-slate-300 whitespace-nowrap">${escapeHtml(rec.tmtMilPa)}</td>
+            <td class="py-3 px-3 whitespace-nowrap">${tmtPisahHtml}</td>
+            <td class="py-3 px-3 text-xs text-slate-300 max-w-xs">${catatanHtml}</td>
             <td class="py-3 px-3 text-center whitespace-nowrap" onclick="event.stopPropagation()">
               <a href="${waHref}" target="_blank" rel="noopener noreferrer" title="${rec.wa ? 'Chat WA ' + rec.wa : 'Kirim Ucapan via WhatsApp'}"
                  class="inline-flex items-center gap-1 px-2.5 py-1 rounded-lg text-[11px] font-bold bg-emerald-600/90 hover:bg-emerald-500 text-white border border-emerald-400/40 transition shadow-sm">
@@ -1013,7 +1088,11 @@
         { label: "PANGKAT", value: rec.pkt },
         { label: "NRP", value: rec.nrp },
         { label: "JABATAN BARU", value: rec.jabatan },
-        { label: "TEMPAT, TANGGAL LAHIR", value: rec.ttl }
+        { label: "TEMPAT, TANGGAL LAHIR", value: rec.ttl },
+        { label: "USIA SEKARANG", value: rec.meta.usiaSekarang },
+        { label: "TMT MIL/PA", value: rec.tmtMilPa },
+        { label: "TMT PISAH", value: rec.tmtPisah },
+        { label: "CATATAN", value: rec.catatan, fullWidth: true }
       ];
 
       if (rec.meta.isWithin3Days) {
@@ -1029,9 +1108,9 @@
         : "Kirim Data Personel via WhatsApp";
 
       grid.innerHTML = fields.map(f => `
-        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/15 border border-amber-400/40 sm:col-span-2' : 'bg-slate-900/80 border border-slate-800'}">
+        <div class="p-3 rounded-xl ${f.highlight ? 'bg-amber-500/15 border border-amber-400/40 sm:col-span-2' : (f.fullWidth ? 'bg-slate-900/80 border border-slate-800 sm:col-span-2' : 'bg-slate-900/80 border border-slate-800')}">
           <div class="text-[10px] font-bold uppercase tracking-wider ${f.highlight ? 'text-amber-300' : 'text-sky-400'}">${escapeHtml(f.label)}</div>
-          <div class="text-xs sm:text-sm font-bold text-white mt-1">${escapeHtml(f.value)}</div>
+          <div class="text-xs sm:text-sm font-bold text-white mt-1 whitespace-pre-line">${escapeHtml(f.value)}</div>
         </div>
       `).join("") + `
         <div class="sm:col-span-2 pt-2">
@@ -1121,21 +1200,18 @@
 
       pulse.className = "w-2 h-2 rounded-full bg-emerald-400 animate-pulse";
       state.autoTimerId = setInterval(() => {
-        // Hanya tarik data jika tab sedang aktif/terlihat agar hemat baterai & kuota
         if (document.visibilityState === "visible") {
           loadData(false, true);
         }
       }, state.autoRefreshMs);
     }
 
-    // Otomatis refresh saat pengguna kembali membuka tab/aplikasi di HP atau PC
     document.addEventListener("visibilitychange", () => {
       if (document.visibilityState === "visible" && state.autoRefreshMs > 0) {
         loadData(false, true);
       }
     });
 
-    // Muat data otomatis saat halaman siap
     window.addEventListener("DOMContentLoaded", () => {
       const savedMs = localStorage.getItem("master_personel_auto_ms");
       if (savedMs !== null) {
